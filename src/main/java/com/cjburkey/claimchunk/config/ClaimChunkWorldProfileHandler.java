@@ -241,44 +241,36 @@ public class ClaimChunkWorldProfileHandler {
         HashSet<EntityType> monsters = new HashSet<>();
         Arrays.stream(EntityType.values())
                 .filter(Objects::nonNull)
-                .filter(
-                        entityType ->
-                                entityType.getEntityClass() != null
-                                        && Monster.class.isAssignableFrom(
-                                                entityType.getEntityClass()))
+                .filter(entityType ->
+                        entityType.getEntityClass() != null
+                                && Monster.class.isAssignableFrom(entityType.getEntityClass()))
                 .forEach(monsters::add);
 
         // Add the hanging entities (item frames, leads, paintings)
         HashSet<EntityType> hangingEntities = new HashSet<>();
         Arrays.stream(EntityType.values())
                 .filter(Objects::nonNull)
-                .filter(
-                        entityType ->
-                                entityType.getEntityClass() != null
-                                        && Hanging.class.isAssignableFrom(
-                                                entityType.getEntityClass()))
+                .filter(entityType ->
+                        entityType.getEntityClass() != null
+                                && Hanging.class.isAssignableFrom(entityType.getEntityClass()))
                 .forEach(hangingEntities::add);
 
         // Add all animals
         HashSet<EntityType> animals = new HashSet<>();
         Arrays.stream(EntityType.values())
-                .filter(
-                        entityType ->
-                                entityType.getEntityClass() != null
-                                        && Animals.class.isAssignableFrom(
-                                                entityType.getEntityClass()))
+                .filter(entityType ->
+                        entityType.getEntityClass() != null
+                                && Animals.class.isAssignableFrom(entityType.getEntityClass()))
                 .forEach(animals::add);
 
         // Add mine-carts and boats
         HashSet<EntityType> vehicles = new HashSet<>();
         Arrays.stream(EntityType.values())
-                .filter(
-                        entityType ->
-                                entityType.getEntityClass() != null
-                                        && (Minecart.class.isAssignableFrom(
-                                                        entityType.getEntityClass())
-                                                || Boat.class.isAssignableFrom(
-                                                        entityType.getEntityClass())))
+                .filter(entityType ->
+                        entityType.getEntityClass() != null
+                                && (Minecart.class.isAssignableFrom(entityType.getEntityClass())
+                                        || Boat.class.isAssignableFrom(
+                                                entityType.getEntityClass())))
                 .forEach(vehicles::add);
 
         entityAccessMapping.put("MONSTERS", monsters);
@@ -301,20 +293,16 @@ public class ClaimChunkWorldProfileHandler {
         HashSet<Material> redstone = new HashSet<>(List.of(Material.LEVER));
         // Add pressure plates and buttons
         Arrays.stream(Material.values())
-                .filter(
-                        mat ->
-                                mat.name().endsWith("_PRESSURE_PLATE")
-                                        || mat.name().endsWith("_BUTTON"))
+                .filter(mat ->
+                        mat.name().endsWith("_PRESSURE_PLATE") || mat.name().endsWith("_BUTTON"))
                 .forEach(redstone::add);
         blockAccessMapping.put("REDSTONE", redstone);
 
         // Add door blocks
         HashSet<Material> doors =
                 Arrays.stream(Material.values())
-                        .filter(
-                                mat ->
-                                        mat.name().endsWith("_DOOR")
-                                                || mat.name().endsWith("_TRAPDOOR"))
+                        .filter(mat ->
+                                mat.name().endsWith("_DOOR") || mat.name().endsWith("_TRAPDOOR"))
                         .collect(Collectors.toCollection(HashSet::new));
         blockAccessMapping.put("DOOR", doors);
 

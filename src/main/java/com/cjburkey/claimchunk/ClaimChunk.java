@@ -173,7 +173,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         try {
             particle = Particle.valueOf(config.getChunkOutlineParticle());
         } catch (Exception e) {
-            particle = Particle.SMOKE_NORMAL;
+            particle = Particle.SMOKE;
         }
         chunkOutlineHandler =
                 new ChunkOutlineHandler(

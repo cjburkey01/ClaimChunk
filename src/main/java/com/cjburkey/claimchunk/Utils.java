@@ -201,10 +201,9 @@ public final class Utils {
     // TODO: TEST????
     public static <K, V> HashMap<K, V> deepCloneMap(HashMap<K, V> map, Function<V, V> cloneFunc) {
         return map.entrySet().stream()
-                .map(
-                        entry ->
-                                new AbstractMap.SimpleEntry<>(
-                                        entry.getKey(), cloneFunc.apply(entry.getValue())))
+                .map(entry ->
+                        new AbstractMap.SimpleEntry<>(
+                                entry.getKey(), cloneFunc.apply(entry.getValue())))
                 .collect(
                         HashMap::new,
                         (m, entry) -> m.put(entry.getKey(), entry.getValue()),

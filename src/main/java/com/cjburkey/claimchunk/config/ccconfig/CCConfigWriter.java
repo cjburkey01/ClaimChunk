@@ -50,13 +50,12 @@ public final class CCConfigWriter {
 
         // Sort all of the properties
         ArrayList<Map.Entry<String, String>> properties = new ArrayList<>(config.values());
-        properties.sort(
-                (o0, o1) -> {
-                    if (o0 == o1) return 0;
-                    if (o0 == null) return -1;
-                    if (o1 == null) return 1;
-                    return o0.getKey().compareTo(o1.getKey());
-                });
+        properties.sort((o0, o1) -> {
+            if (o0 == o1) return 0;
+            if (o0 == null) return -1;
+            if (o1 == null) return 1;
+            return o0.getKey().compareTo(o1.getKey());
+        });
 
         // Output the header comment if it's valid
         String headerComment =

@@ -133,13 +133,12 @@ public class JsonDataHandler implements IClaimChunkDataHandler {
     @Override
     public DataChunk[] getClaimedChunks() {
         return this.claimedChunks.entrySet().stream()
-                .map(
-                        claimedChunk ->
-                                new DataChunk(
-                                        claimedChunk.getKey(),
-                                        claimedChunk.getValue().player,
-                                        claimedChunk.getValue().playerPermissions,
-                                        claimedChunk.getValue().tnt))
+                .map(claimedChunk ->
+                        new DataChunk(
+                                claimedChunk.getKey(),
+                                claimedChunk.getValue().player,
+                                claimedChunk.getValue().playerPermissions,
+                                claimedChunk.getValue().tnt))
                 .toArray(DataChunk[]::new);
     }
 

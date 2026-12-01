@@ -183,13 +183,12 @@ public class ClaimChunkBaseCommand extends SmartCommand {
 
     public @NotNull Optional<CCSubCommand> getSubCmd(@NotNull String[] args) {
         return super.searchSub(args)
-                .flatMap(
-                        cmd -> {
-                            if (cmd.getCommand() instanceof CCSubCommand ccSubCommand) {
-                                return Optional.of(ccSubCommand);
-                            } else {
-                                return Optional.empty();
-                            }
-                        });
+                .flatMap(cmd -> {
+                    if (cmd.getCommand() instanceof CCSubCommand ccSubCommand) {
+                        return Optional.of(ccSubCommand);
+                    } else {
+                        return Optional.empty();
+                    }
+                });
     }
 }

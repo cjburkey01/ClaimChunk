@@ -43,14 +43,12 @@ public class FromPre0023 {
 
         if (config.contains("protection.blockUnclaimedChunks")) {
             // Deny permissions in unclaimed chunks
-            convertedProfiles.forEach(
-                    (worldName, worldProfile) ->
-                            worldProfile.unclaimedChunks.entityAccesses.put(
-                                    EntityType.UNKNOWN, new EntityAccess(false, false, false)));
-            convertedProfiles.forEach(
-                    (worldName, worldProfile) ->
-                            worldProfile.unclaimedChunks.blockAccesses.put(
-                                    Material.AIR, new BlockAccess(false, false, false, false)));
+            convertedProfiles.forEach((worldName, worldProfile) ->
+                    worldProfile.unclaimedChunks.entityAccesses.put(
+                            EntityType.UNKNOWN, new EntityAccess(false, false, false)));
+            convertedProfiles.forEach((worldName, worldProfile) ->
+                    worldProfile.unclaimedChunks.blockAccesses.put(
+                            Material.AIR, new BlockAccess(false, false, false, false)));
 
             Utils.debug(
                     "Copied old `protection.blockUnclaimedChunks` setting from the config into"
@@ -90,14 +88,13 @@ public class FromPre0023 {
                 && !config.getBoolean("protection.blockPlayerChanges")) {
             // If this is false, we DON'T need to stop players destroying/placing blocks in claimed
             // chunks in any worlds.
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        BlockAccess access = profile.claimedChunks.blockAccesses.get(Material.AIR);
-                        if (access != null) {
-                            access.allowBreak = true;
-                            access.allowPlace = true;
-                        }
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                BlockAccess access = profile.claimedChunks.blockAccesses.get(Material.AIR);
+                if (access != null) {
+                    access.allowBreak = true;
+                    access.allowPlace = true;
+                }
+            });
 
             Utils.debug(
                     "Copied old `protection.blockPlayerChanges` setting from the config into world"
@@ -109,19 +106,17 @@ public class FromPre0023 {
                 && !config.getBoolean("protection.blockInteractions")) {
             // If this is false, we DON'T need to prevent players interacting with blocks or
             // entities in claimed chunks.
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        EntityAccess entityAccess =
-                                profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
-                        if (entityAccess != null) {
-                            entityAccess.allowInteract = true;
-                        }
-                        BlockAccess blockAccess =
-                                profile.claimedChunks.blockAccesses.get(Material.AIR);
-                        if (blockAccess != null) {
-                            blockAccess.allowInteract = true;
-                        }
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                EntityAccess entityAccess =
+                        profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
+                if (entityAccess != null) {
+                    entityAccess.allowInteract = true;
+                }
+                BlockAccess blockAccess = profile.claimedChunks.blockAccesses.get(Material.AIR);
+                if (blockAccess != null) {
+                    blockAccess.allowInteract = true;
+                }
+            });
 
             Utils.debug(
                     "Copied old `protection.blockInteractions` setting from the config into world"
@@ -133,14 +128,13 @@ public class FromPre0023 {
                 && !config.getBoolean("protection.protectEntities")) {
             // If this is false, entities DON'T need to be protected from other players in claimed
             // chunks.
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        EntityAccess entityAccess =
-                                profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
-                        if (entityAccess != null) {
-                            entityAccess.allowDamage = true;
-                        }
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                EntityAccess entityAccess =
+                        profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
+                if (entityAccess != null) {
+                    entityAccess.allowDamage = true;
+                }
+            });
 
             Utils.debug(
                     "Copied old `protection.protectEntities` setting from the config into world"
@@ -150,19 +144,17 @@ public class FromPre0023 {
         }
         if (config.contains("protection.blockTnt") && !config.getBoolean("protection.blockTnt")) {
             // If this is false, disable explosion protection on entities and blocks
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        EntityAccess entityAccess =
-                                profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
-                        if (entityAccess != null) {
-                            entityAccess.allowExplosion = true;
-                        }
-                        BlockAccess blockAccess =
-                                profile.claimedChunks.blockAccesses.get(Material.AIR);
-                        if (blockAccess != null) {
-                            blockAccess.allowExplosion = true;
-                        }
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                EntityAccess entityAccess =
+                        profile.claimedChunks.entityAccesses.get(EntityType.UNKNOWN);
+                if (entityAccess != null) {
+                    entityAccess.allowExplosion = true;
+                }
+                BlockAccess blockAccess = profile.claimedChunks.blockAccesses.get(Material.AIR);
+                if (blockAccess != null) {
+                    blockAccess.allowExplosion = true;
+                }
+            });
 
             Utils.debug(
                     "Copied old `protection.blockTnt` setting from the config into world profiles");
@@ -177,11 +169,10 @@ public class FromPre0023 {
         if (config.contains("protection.blockFireSpread")
                 && config.getBoolean("protection.blockFireSpread")) {
             // Block fire spread into claimed chunks in all worlds if this is true
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        profile.fireSpread.fromClaimedIntoDiffClaimed = false;
-                        profile.fireSpread.fromUnclaimedIntoClaimed = false;
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                profile.fireSpread.fromClaimedIntoDiffClaimed = false;
+                profile.fireSpread.fromUnclaimedIntoClaimed = false;
+            });
 
             Utils.debug(
                     "Copied old `protection.blockFireSpread` setting from the config into world"
@@ -192,11 +183,10 @@ public class FromPre0023 {
         if (config.contains("protection.blockFluidSpreadIntoClaims")) {
             // If this is true, we need to enable fluid spread prevention from unclaimed chunks into
             // claimed ones.
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        profile.waterSpread.fromClaimedIntoDiffClaimed = false;
-                        profile.waterSpread.fromUnclaimedIntoClaimed = false;
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                profile.waterSpread.fromClaimedIntoDiffClaimed = false;
+                profile.waterSpread.fromUnclaimedIntoClaimed = false;
+            });
 
             Utils.debug(
                     "Copied old `protection.blockFluidSpreadIntoClaims` setting from the config"
@@ -207,11 +197,10 @@ public class FromPre0023 {
         if (config.contains("protection.blockPistonsIntoClaims")) {
             // If this is true, we need to stop pistons extending from unclaimed chunks into claimed
             // chunks.
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        profile.pistonExtend.fromClaimedIntoDiffClaimed = false;
-                        profile.pistonExtend.fromUnclaimedIntoClaimed = false;
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                profile.pistonExtend.fromClaimedIntoDiffClaimed = false;
+                profile.pistonExtend.fromUnclaimedIntoClaimed = false;
+            });
 
             Utils.debug(
                     "Copied old `protection.blockPistonsIntoClaims` setting from the config into"
@@ -227,15 +216,13 @@ public class FromPre0023 {
         }
         if (config.contains("protection.blockedCmds")) {
             // Add blocked commands for each world
-            convertedProfiles.forEach(
-                    (world, profile) -> {
-                        @SuppressWarnings("unchecked")
-                        List<String> commands =
-                                (List<String>) config.getList("protection.blockedCmds");
-                        if (commands != null) {
-                            profile.blockedCmdsInDiffClaimed.addAll(commands);
-                        }
-                    });
+            convertedProfiles.forEach((world, profile) -> {
+                @SuppressWarnings("unchecked")
+                List<String> commands = (List<String>) config.getList("protection.blockedCmds");
+                if (commands != null) {
+                    profile.blockedCmdsInDiffClaimed.addAll(commands);
+                }
+            });
 
             Utils.debug(
                     "Copied old `protection.blockedCmds` setting from the config into world"

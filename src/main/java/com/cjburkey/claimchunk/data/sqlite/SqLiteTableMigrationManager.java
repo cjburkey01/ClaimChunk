@@ -62,20 +62,19 @@ public class SqLiteTableMigrationManager {
     // Use this method to determine if a column exists in a table to perform migrations
     @SuppressWarnings("unused")
     public static boolean columnExists(String tableName, String columnName) {
-        return SqlClosure.sqlExecute(
-                connection -> {
-                    try (PreparedStatement statement =
-                            connection.prepareStatement(
-                                    """
-                                    SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=?
-                                    """)) {
-                        statement.setString(1, tableName);
-                        statement.setString(2, columnName);
-                        ResultSet resultSet = statement.executeQuery();
-                        int count = resultSet.next() ? resultSet.getInt(1) : 0;
-                        return count > 0;
-                    }
-                });
+        return SqlClosure.sqlExecute(connection -> {
+            try (PreparedStatement statement =
+                    connection.prepareStatement(
+                            """
+                            SELECT COUNT(*) FROM pragma_table_info(?) WHERE name=?
+                            """)) {
+                statement.setString(1, tableName);
+                statement.setString(2, columnName);
+                ResultSet resultSet = statement.executeQuery();
+                int count = resultSet.next() ? resultSet.getInt(1) : 0;
+                return count > 0;
+            }
+        });
     }
 
     // Whenever a column is added or moved or transformed or whatever, add a

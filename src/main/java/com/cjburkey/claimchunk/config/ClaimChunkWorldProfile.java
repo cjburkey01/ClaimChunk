@@ -300,24 +300,21 @@ public class ClaimChunkWorldProfile {
         config.values().stream()
                 // Only load config values that start with the given key
                 .filter(val -> val.getKey().startsWith(key))
-                .map(
-                        kv -> {
-                            HashSet<Type> finishedSet = new HashSet<>();
+                .map(kv -> {
+                    HashSet<Type> finishedSet = new HashSet<>();
 
-                            // Get the entities/blocks within this class
-                            for (String listedType : config.getStrList(kv.getKey())) {
-                                try {
-                                    finishedSet.add(Type.valueOf(enumType, listedType));
-                                } catch (Exception e) {
-                                    Utils.err(
-                                            "Failed to get %s by name \"%s\"",
-                                            debugName, listedType);
-                                }
-                            }
+                    // Get the entities/blocks within this class
+                    for (String listedType : config.getStrList(kv.getKey())) {
+                        try {
+                            finishedSet.add(Type.valueOf(enumType, listedType));
+                        } catch (Exception e) {
+                            Utils.err("Failed to get %s by name \"%s\"", debugName, listedType);
+                        }
+                    }
 
-                            // Map to a map entry that can be inserted into a map
-                            return new AbstractMap.SimpleEntry<>(kv.getKey(), finishedSet);
-                        })
+                    // Map to a map entry that can be inserted into a map
+                    return new AbstractMap.SimpleEntry<>(kv.getKey(), finishedSet);
+                })
                 // Ignore empty classes
                 .filter(kv -> !kv.getValue().isEmpty())
                 // Move into the output map (minus starting 3 chars)
@@ -438,16 +435,13 @@ public class ClaimChunkWorldProfile {
     // Loads all the commands and double checks with Spigot that they exist
     private static Set<PluginCommand> getCommands(Collection<String> commandNames) {
         return commandNames.stream()
-                .map(
-                        cmd -> {
-                            PluginCommand pluginCmd = Bukkit.getPluginCommand(cmd);
-                            if (pluginCmd == null) {
-                                Utils.err(
-                                        "Invalid command \"%s\" in ClaimChunk blocked commands",
-                                        cmd);
-                            }
-                            return pluginCmd;
-                        })
+                .map(cmd -> {
+                    PluginCommand pluginCmd = Bukkit.getPluginCommand(cmd);
+                    if (pluginCmd == null) {
+                        Utils.err("Invalid command \"%s\" in ClaimChunk blocked commands", cmd);
+                    }
+                    return pluginCmd;
+                })
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
     }
@@ -460,18 +454,14 @@ public class ClaimChunkWorldProfile {
         config.set("_.preventPearlFromClaims", preventPearlFromClaims);
 
         // Write entity and block classes
-        entityClasses.forEach(
-                (name, entities) ->
-                        config.setList(
-                                ENTITY_CLASS_KEY + name,
-                                entities.stream()
-                                        .map(EntityType::name)
-                                        .collect(Collectors.toSet())));
-        blockClasses.forEach(
-                (name, blocks) ->
-                        config.setList(
-                                BLOCK_CLASS_KEY + name,
-                                blocks.stream().map(Material::name).collect(Collectors.toSet())));
+        entityClasses.forEach((name, entities) ->
+                config.setList(
+                        ENTITY_CLASS_KEY + name,
+                        entities.stream().map(EntityType::name).collect(Collectors.toSet())));
+        blockClasses.forEach((name, blocks) ->
+                config.setList(
+                        BLOCK_CLASS_KEY + name,
+                        blocks.stream().map(Material::name).collect(Collectors.toSet())));
 
         // Fire spread configs
         fireSpread.toCCConfig(config, FIRE_SPREAD_KEY);
@@ -570,17 +560,16 @@ public class ClaimChunkWorldProfile {
         // Load list of adjacent block types to check
         preventAdjacent.clear();
         config.getStrList("_.preventAdjacent").stream()
-                .map(
-                        blockType -> {
-                            Material material = Material.getMaterial(blockType);
-                            if (material == null) {
-                                Utils.warn(
-                                        "Material type \"%s\" not found when loading from"
-                                                + " preventAdjacent, this one will be removed!",
-                                        blockType);
-                            }
-                            return material;
-                        })
+                .map(blockType -> {
+                    Material material = Material.getMaterial(blockType);
+                    if (material == null) {
+                        Utils.warn(
+                                "Material type \"%s\" not found when loading from"
+                                        + " preventAdjacent, this one will be removed!",
+                                blockType);
+                    }
+                    return material;
+                })
                 .filter(Objects::nonNull)
                 .forEach(preventAdjacent::add);
 
@@ -612,10 +601,9 @@ public class ClaimChunkWorldProfile {
         config.values().stream()
                 // Make sure these are protections. This should ideally be made
                 // a little more elegant than this particular solution.
-                .filter(
-                        kv ->
-                                kv.getKey().startsWith("claimedChunks")
-                                        || kv.getKey().startsWith("unclaimedChunks"))
+                .filter(kv ->
+                        kv.getKey().startsWith("claimedChunks")
+                                || kv.getKey().startsWith("unclaimedChunks"))
                 // Load the permissions; permissions may be for classes, which
                 // will return a new permission for each member of that class.
                 .forEach(val -> this.loadPermissions(val, config));

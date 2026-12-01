@@ -545,21 +545,20 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
 
         // Decide which blocks to remove from the change list
         event.getBlocks().stream()
-                .filter(
-                        blockState -> {
-                            ChunkPos p = new ChunkPos(blockState.getChunk());
-                            return claimed.computeIfAbsent(
-                                    p,
-                                    pos ->
-                                            // This method returns `true` if the method should
-                                            // be cancelled
-                                            onBlockEvent(
-                                                    player,
-                                                    blockState.getType(),
-                                                    blockState.getBlock(),
-                                                    BlockAccess.BlockAccessType.PLACE,
-                                                    false));
-                        })
+                .filter(blockState -> {
+                    ChunkPos p = new ChunkPos(blockState.getChunk());
+                    return claimed.computeIfAbsent(
+                            p,
+                            pos ->
+                                    // This method returns `true` if the method should
+                                    // be cancelled
+                                    onBlockEvent(
+                                            player,
+                                            blockState.getType(),
+                                            blockState.getBlock(),
+                                            BlockAccess.BlockAccessType.PLACE,
+                                            false));
+                })
                 .forEach(remove::add);
 
         // Remove all the blocks previously designated for removal
@@ -934,7 +933,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
             // chunks
             for (Block block : allBlocks) {
                 targetChunksOwners.computeIfAbsent(
-                        block.getChunk(), (chunk) -> claimChunk.getChunkHandler().getOwner(chunk));
+                        block.getChunk(), chunk -> claimChunk.getChunkHandler().getOwner(chunk));
             }
 
             // Check if any chunks require this protection anyway.
