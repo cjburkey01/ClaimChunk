@@ -27,21 +27,21 @@ object DepData {
 
     // Dependency versions
     const val SPIGOT_VERSION = "1.21.3-R0.1-SNAPSHOT"
-    const val LATEST_MC_VERSION = "1.21.4"
+    const val LATEST_MC_VERSION = "26.3"
     const val VAULT_API_VERSION = "1.7.1"
-    const val WORLD_EDIT_CORE_VERSION = "7.3.9"
-    const val WORLD_GUARD_BUKKIT_VERSION = "7.0.12"
-    const val PLACEHOLDER_API_VERSION = "2.11.6"
-    const val JETBRAINS_ANNOTATIONS_VERSION = "24.1.0"
-    const val JUNIT_VERSION = "5.10.3"
-    const val JUNIT_LAUNCHER_VERSION = "1.10.3"
+    const val WORLD_EDIT_CORE_VERSION = "7.4.2"
+    const val WORLD_GUARD_BUKKIT_VERSION = "7.0.17"
+    const val PLACEHOLDER_API_VERSION = "2.12.3"
+    const val JETBRAINS_ANNOTATIONS_VERSION = "26.1.0"
+    const val JUNIT_VERSION = "6.1.3"
+    const val JUNIT_LAUNCHER_VERSION = "6.1.3"
 
-    const val BSTATS_VERSION = "3.0.2"
+    const val BSTATS_VERSION = "3.2.1"
     const val SQLITE_JDBC_VERSION = "3.42.0.1"
-    const val JAVAX_PERSISTENCE_VERSION = "2.1.0"
-    const val JAVAX_TRANSACTION_VERSION = "1.1"
-    const val SANS_ORM_VERSION = "3.17"
-    const val SLF4J_VERSION = "1.7.25"
+    const val JAVAX_PERSISTENCE_VERSION = "3.2.0"
+    const val JAVAX_TRANSACTION_VERSION = "2.0.1"
+    const val Q2O_VERSION = "3.20"
+    const val SLF4J_VERSION = "2.0.20"
 
     // Directories
     const val TEST_SERVER_DIR = "run"
@@ -330,9 +330,9 @@ dependencies {
 
     // We need these during runtime!
     implementation("org.xerial:sqlite-jdbc:${DepData.SQLITE_JDBC_VERSION}")
-    implementation("org.eclipse.persistence:javax.persistence:${DepData.JAVAX_PERSISTENCE_VERSION}")
-    implementation("javax.transaction:transaction-api:${DepData.JAVAX_TRANSACTION_VERSION}")
-    implementation("com.github.h-thurow:q2o:${DepData.SANS_ORM_VERSION}")
+    implementation("jakarta.persistence:jakarta.persistence-api:${DepData.JAVAX_PERSISTENCE_VERSION}")
+    implementation("jakarta.transaction:jakarta.transaction-api:${DepData.JAVAX_TRANSACTION_VERSION}")
+    implementation("com.github.h-thurow:q2o:${DepData.Q2O_VERSION}")
     implementation("org.bstats:bstats-bukkit:${DepData.BSTATS_VERSION}")
 
     testImplementation("org.slf4j:slf4j-simple:${DepData.SLF4J_VERSION}")

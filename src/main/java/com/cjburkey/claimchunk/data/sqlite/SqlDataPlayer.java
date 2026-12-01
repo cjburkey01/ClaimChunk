@@ -1,8 +1,9 @@
 package com.cjburkey.claimchunk.data.sqlite;
 
-import javax.persistence.Column;
-import javax.persistence.Id;
-import javax.persistence.Table;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Table(name = "player_data")
 public class SqlDataPlayer {

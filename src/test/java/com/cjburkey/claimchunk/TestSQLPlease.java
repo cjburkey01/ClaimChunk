@@ -13,6 +13,7 @@ import com.cjburkey.claimchunk.player.FullPlayerData;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,7 +22,7 @@ import java.util.UUID;
 class TestSQLPlease {
 
     @Test
-    void ensureColumnExistsMethodWorks() {
+    void ensureColumnExistsMethodWorks() throws IOException {
         // Must create the wrapper to initialize (and deinitialize) connection
         try (TestQlWrap ignoredWrapper = new TestQlWrap()) {
             // Make sure that instantiating SqLiteWrapper created the tables
@@ -34,7 +35,7 @@ class TestSQLPlease {
     }
 
     @Test
-    void ensureNoDataLoss() {
+    void ensureNoDataLoss() throws IOException {
         try (TestQlWrap wrapper = new TestQlWrap()) {
             // Add a random player
             UUID ply1Uuid = UUID.randomUUID();
@@ -85,7 +86,7 @@ class TestSQLPlease {
     }
 
     @Test
-    void multiplePermissions() {
+    void multiplePermissions() throws IOException {
         try (TestQlWrap wrapper = new TestQlWrap()) {
             UUID owner = UUID.randomUUID();
             UUID accessor1 = UUID.randomUUID();
@@ -118,7 +119,7 @@ class TestSQLPlease {
     }
 
     @Test
-    void insertOrUpdatePermission() {
+    void insertOrUpdatePermission() throws IOException {
         try (TestQlWrap wrapper = new TestQlWrap()) {
             UUID owner = UUID.randomUUID();
             UUID accessor = UUID.randomUUID();
@@ -166,15 +167,20 @@ class TestSQLPlease {
     }
 
     protected static File randomDbFile() {
-        return new File(UUID.randomUUID() + ".tmp.sqlite3");
+        return new File("tmp/" + UUID.randomUUID() + ".tmp.sqlite3");
     }
 
     static class TestQlWrap implements AutoCloseable {
         SqLiteWrapper sql;
         File dbFile;
 
-        TestQlWrap() {
+        TestQlWrap() throws IOException {
             dbFile = randomDbFile();
+            if (!dbFile.getParentFile().exists()) {
+                if (!dbFile.getParentFile().mkdirs()) {
+                    throw new IOException("Failed to create tmp/ directory");
+                }
+            }
             sql = new SqLiteWrapper(dbFile, false);
             dbFile.deleteOnExit();
         }

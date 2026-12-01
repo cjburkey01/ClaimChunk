@@ -13,7 +13,6 @@ import com.cjburkey.claimchunk.event.*;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.cjburkey.claimchunk.layer.PlaceholderInitLayer;
 import com.cjburkey.claimchunk.layer.PrereqsInitLayer;
-import com.cjburkey.claimchunk.lib.Metrics;
 import com.cjburkey.claimchunk.player.*;
 import com.cjburkey.claimchunk.rank.RankHandler;
 import com.cjburkey.claimchunk.service.prereq.claim.*;
@@ -23,7 +22,8 @@ import com.cjburkey.claimchunk.update.*;
 import com.cjburkey.claimchunk.worldguard.WorldGuardHandler;
 
 import lombok.Getter;
-
+import org.bstats.MetricsBase;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -33,6 +33,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 
 // TODO: Split this plugin up into services that users can use
@@ -199,6 +200,26 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
     }
 
+    boolean checkBStats(Metrics metrics) {
+        try {
+            Field metricsBaseField = Metrics.class.getDeclaredField("metricsBase");
+            metricsBaseField.setAccessible(true);
+            MetricsBase metricsBase = (MetricsBase) metricsBaseField.get(metrics);
+
+            Field metricsEnabledField = MetricsBase.class.getDeclaredField("enabled");
+            metricsEnabledField.setAccessible(true);
+            return metricsEnabledField.getBoolean(metricsBase);
+        } catch (Exception e) {
+            Utils.warn(
+                    "Failed to detect whether user has bStats enabled globally: " + e.getMessage());
+        }
+
+        // We're unsure, so assume it's enabled (even if it's not)
+        // We don't do anything with this other than writing in the console
+        // that data may be collected by the bStats metrics system :)
+        return true;
+    }
+
     @Override
     public void onEnable() {
         // Enable each layer
@@ -359,7 +380,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             try {
                 // Service ID obtained from https://bstats.org/what-is-my-plugin-id
                 Metrics metrics = new Metrics(this, 5179);
-                if (metrics.metricsBase.enabled) {
+                if (checkBStats(metrics)) {
                     Utils.debug("Enabled anonymous metrics collection with bStats.");
                 } else {
                     Utils.debug("Anonymous metric collection is disabled in the bStats config.");
