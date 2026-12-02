@@ -1,0 +1,48 @@
+[versions]
+# Plugins
+download = "5.7.0"
+lombok = "9.8.3"
+shadow = "9.6.1"
+maven-publish = "0.37.0"
+# Compile time
+jetbrains-annotations = "26.1.0"
+spigot-api = "1.21.3-R0.1-SNAPSHOT"
+vault-api = "1.7.1"
+worldedit-core = "7.4.2"
+worldguard-bukkit = "7.0.17"
+placeholder-api = "2.12.3"
+# Runtime
+sqlite-jdbc = "3.42.0.1"
+persistence-api = "3.2.0"
+transaction-api = "2.0.1"
+q2o = "3.20"
+bstats = "3.2.1"
+# Testing
+slf4j = "2.0.20"
+junit-jupiter = "6.1.3"
+junit-platform = "6.1.3"
+
+[plugins]
+download = { id = "de.undercouch.download", version.ref = "download" }
+lombok = { id = "io.freefair.lombok", version.ref = "lombok" }
+shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
+
+[libraries]
+# Compile time
+jetbrains-annotations = { group = "org.jetbrains", name = "annotations", version.ref = "jetbrains-annotations" }
+spigot-api = { group = "org.spigotmc", name = "spigot-api", version.ref = "spigot-api" }
+vault-api = { group = "com.github.MilkBowl", name = "VaultAPI", version.ref = "vault-api" }
+worldedit-core = { group = "com.sk89q.worldedit", name = "worldedit-core", version.ref = "worldedit-core" }
+worldguard-bukkit = { group = "com.sk89q.worldguard", name = "worldguard-bukkit", version.ref = "worldguard-bukkit" }
+placeholder-api = { group = "me.clip", name = "placeholderapi", version.ref = "placeholder-api" }
+# Runtime
+sqlite-jdbc = { group = "org.xerial", name = "sqlite-jdbc", version.ref = "sqlite-jdbc" }
+persistence-api = { group = "jakarta.persistence", name = "jakarta.persistence-api", version.ref = "persistence-api" }
+transaction-api = { group = "jakarta.transaction", name = "jakarta.transaction-api", version.ref = "transaction-api" }
+q2o = { group = "com.github.h-thurow", name = "q2o", version.ref = "q2o" }
+bstats = { group = "org.bstats", name = "bstats-bukkit", version.ref = "bstats" }
+# Testing
+slf4j = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
+junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit-jupiter" }
+junit-platform = { group = "org.junit.platform", name = "junit-platform-launcher", version.ref = "junit-platform" }

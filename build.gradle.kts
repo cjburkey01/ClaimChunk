@@ -4,18 +4,18 @@ import de.undercouch.gradle.tasks.download.Download
 plugins {
     java
 
-    id("de.undercouch.download") version "5.7.0"
-    id("io.freefair.lombok") version "9.8.3"
-    // Including dependencies in final jar
-    id("com.gradleup.shadow") version "9.6.1"
-    id("com.vanniktech.maven.publish") version "0.37.0"
+    alias(libs.plugins.download)
+    alias(libs.plugins.lombok)
+    alias(libs.plugins.shadow)
+    alias(libs.plugins.maven.publish)
 }
 
-object DepData {
+object Consts {
     const val JAVA_VERSION = 21
 
+    const val LATEST_MC_VERSION = "26.3"
     const val LIVE_VERSION = "0.0.25-FIX3"
-    const val THIS_VERSION = "0.0.25-FIX3"
+    const val THIS_VERSION = "0.1.0"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
@@ -24,24 +24,6 @@ object DepData {
     const val SPIGOT_BUILD_TOOLS_URL
         = "https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar"
     const val SPIGOT_REV = "1.21"
-
-    // Dependency versions
-    const val SPIGOT_VERSION = "1.21.3-R0.1-SNAPSHOT"
-    const val LATEST_MC_VERSION = "26.3"
-    const val VAULT_API_VERSION = "1.7.1"
-    const val WORLD_EDIT_CORE_VERSION = "7.4.2"
-    const val WORLD_GUARD_BUKKIT_VERSION = "7.0.17"
-    const val PLACEHOLDER_API_VERSION = "2.12.3"
-    const val JETBRAINS_ANNOTATIONS_VERSION = "26.1.0"
-    const val JUNIT_VERSION = "6.1.3"
-    const val JUNIT_LAUNCHER_VERSION = "6.1.3"
-
-    const val BSTATS_VERSION = "3.2.1"
-    const val SQLITE_JDBC_VERSION = "3.42.0.1"
-    const val JAVAX_PERSISTENCE_VERSION = "3.2.0"
-    const val JAVAX_TRANSACTION_VERSION = "2.0.1"
-    const val Q2O_VERSION = "3.20"
-    const val SLF4J_VERSION = "2.0.20"
 
     // Directories
     const val TEST_SERVER_DIR = "run"
@@ -52,30 +34,31 @@ object DepData {
     const val README_OUT = "README.md"
 }
 
+val SPIGOT_VERSION = libs.spigot.api.get().version;
 // Tokens to replace within files
 val replaceTokens = mapOf(
     "tokens" to mapOf(
-        "PLUGIN_VERSION"    to DepData.THIS_VERSION,
-        "JAVA_VERSION"      to DepData.JAVA_VERSION.toString(),
-        "MAIN_CLASS"        to DepData.MAIN_CLASS,
-        "PLUGIN_NAME"       to DepData.PLUGIN_NAME,
-        "LIVE_VERSION"      to DepData.LIVE_VERSION,
-        "SPIGOT_VERSION"    to DepData.SPIGOT_VERSION.substring(0, DepData.SPIGOT_VERSION.indexOf("-")),
-        "LATEST_MC_VERSION" to DepData.LATEST_MC_VERSION
+        "PLUGIN_VERSION"    to Consts.THIS_VERSION,
+        "JAVA_VERSION"      to Consts.JAVA_VERSION.toString(),
+        "MAIN_CLASS"        to Consts.MAIN_CLASS,
+        "PLUGIN_NAME"       to Consts.PLUGIN_NAME,
+        "LIVE_VERSION"      to Consts.LIVE_VERSION,
+        "SPIGOT_VERSION"    to SPIGOT_VERSION?.substring(0, SPIGOT_VERSION.indexOf("-").or(0)),
+        "LATEST_MC_VERSION" to Consts.LATEST_MC_VERSION
     )
 )
 
 // Plugin information
 group   = "com.cjburkey.claimchunk"
-version = DepData.THIS_VERSION
+version = Consts.THIS_VERSION
 
 val mainDir = layout.projectDirectory
-val outputDir = mainDir.dir(DepData.OUTPUT_DIR)
-val testServerPluginDir = mainDir.dir("${DepData.TEST_SERVER_DIR}/plugins")
+val outputDir = mainDir.dir(Consts.OUTPUT_DIR)
+val testServerPluginDir = mainDir.dir("${Consts.TEST_SERVER_DIR}/plugins")
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(DepData.JAVA_VERSION)
+        languageVersion = JavaLanguageVersion.of(Consts.JAVA_VERSION)
     }
 }
 
@@ -105,7 +88,7 @@ tasks {
         mustRunAfter("googleFormat")
 
         // Set the jar name and version
-        archiveBaseName.set(DepData.ARCHIVES_BASE_NAME)
+        archiveBaseName.set(Consts.ARCHIVES_BASE_NAME)
         archiveClassifier.set("plugin")
         archiveVersion.set(project.version.toString())
 
@@ -149,11 +132,11 @@ tasks {
 
     clean {
         // Delete old build(s)
-        project.delete(files(DepData.OUTPUT_DIR))
+        project.delete(files(Consts.OUTPUT_DIR))
 
         // Delete old build(s) from test server plugin dir
         project.delete(
-            fileTree(mainDir.dir("${DepData.TEST_SERVER_DIR}/plugins"))
+            fileTree(mainDir.dir("${Consts.TEST_SERVER_DIR}/plugins"))
                 .include("claimchunk**.jar")
                 .include("ClaimChunk**.jar"))
     }
@@ -183,8 +166,8 @@ tasks {
     register("updateReadme") {
         description = "Expands tokens in the unbuilt readme file into the main readme file"
 
-        val inf = mainDir.file(DepData.README_IN)
-        val ouf = mainDir.file(DepData.README_OUT)
+        val inf = mainDir.file(Consts.README_IN)
+        val ouf = mainDir.file(Consts.README_OUT)
 
         doFirst {
             closureOf<Delete> {
@@ -205,7 +188,7 @@ tasks {
                 from(inf)
                 into(mainDir)
                 filter<ReplaceTokens>(replaceTokens)
-                rename(DepData.README_IN, DepData.README_OUT)
+                rename(Consts.README_IN, Consts.README_OUT)
             }
         }
     }
@@ -214,14 +197,14 @@ tasks {
     register<Delete>("deleteOldSpigotInstalls") {
         description = "Deletes (any) old Spigot server jars from the test server directory"
 
-        delete(fileTree(mainDir.dir(DepData.TEST_SERVER_DIR)).include("spigot-*.jar"))
+        delete(fileTree(mainDir.dir(Consts.TEST_SERVER_DIR)).include("spigot-*.jar"))
     }
 
     register<Download>("downloadSpigotBuildTools") {
         description = "Downloads the latest version of the Spigot BuildTools into TEST_SERVER_DIR/TEMP"
 
-        src(DepData.SPIGOT_BUILD_TOOLS_URL)
-        dest(mainDir.dir(DepData.TEST_SERVER_DIR).dir("TEMP").file("BuildTools.jar"))
+        src(Consts.SPIGOT_BUILD_TOOLS_URL)
+        dest(mainDir.dir(Consts.TEST_SERVER_DIR).dir("TEMP").file("BuildTools.jar"))
         overwrite(true)
     }
 
@@ -232,18 +215,18 @@ tasks {
         // Delete old Spigot jar(s) and download BuildTools first
         dependsOn("deleteOldSpigotInstalls", "downloadSpigotBuildTools")
 
-        val testServerDir = mainDir.dir(DepData.TEST_SERVER_DIR)
+        val testServerDir = mainDir.dir(Consts.TEST_SERVER_DIR)
         val tmpDir = testServerDir.dir("TEMP")
-        val tmpServerJar = tmpDir.file("spigot-${DepData.SPIGOT_REV}.jar")
+        val tmpServerJar = tmpDir.file("spigot-${Consts.SPIGOT_REV}.jar")
 
         // Run the build tools jar (the manifest main class)
         mainClass.set("-jar")
         workingDir(tmpDir)
-        args("BuildTools.jar", "--nogui", "--rev", DepData.SPIGOT_REV)
+        args("BuildTools.jar", "--nogui", "--rev", Consts.SPIGOT_REV)
 
         doLast {
             println("Cleaning up Spigot build")
-            tmpServerJar.asFile.copyTo(testServerDir.file("spigot-${DepData.SPIGOT_REV}.jar").asFile, true)
+            tmpServerJar.asFile.copyTo(testServerDir.file("spigot-${Consts.SPIGOT_REV}.jar").asFile, true)
             tmpDir.asFile.deleteRecursively()
         }
     }
@@ -321,23 +304,23 @@ repositories {
 
 dependencies {
     // Things needed to compile the plugin
-    compileOnly("org.jetbrains:annotations:${DepData.JETBRAINS_ANNOTATIONS_VERSION}")
-    compileOnly("org.spigotmc:spigot-api:${DepData.SPIGOT_VERSION}")
-    compileOnly("com.github.MilkBowl:VaultAPI:${DepData.VAULT_API_VERSION}")
-    compileOnly("com.sk89q.worldedit:worldedit-core:${DepData.WORLD_EDIT_CORE_VERSION}")
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:${DepData.WORLD_GUARD_BUKKIT_VERSION}")
-    compileOnly("me.clip:placeholderapi:${DepData.PLACEHOLDER_API_VERSION}")
+    compileOnly(libs.jetbrains.annotations)
+    compileOnly(libs.spigot.api)
+    compileOnly(libs.vault.api)
+    compileOnly(libs.worldedit.core)
+    compileOnly(libs.worldguard.bukkit)
+    compileOnly(libs.placeholder.api)
 
     // We need these during runtime!
-    implementation("org.xerial:sqlite-jdbc:${DepData.SQLITE_JDBC_VERSION}")
-    implementation("jakarta.persistence:jakarta.persistence-api:${DepData.JAVAX_PERSISTENCE_VERSION}")
-    implementation("jakarta.transaction:jakarta.transaction-api:${DepData.JAVAX_TRANSACTION_VERSION}")
-    implementation("com.github.h-thurow:q2o:${DepData.Q2O_VERSION}")
-    implementation("org.bstats:bstats-bukkit:${DepData.BSTATS_VERSION}")
+    implementation(libs.sqlite.jdbc)
+    implementation(libs.persistence.api)
+    implementation(libs.transaction.api)
+    implementation(libs.q2o)
+    implementation(libs.bstats)
 
-    testImplementation("org.slf4j:slf4j-simple:${DepData.SLF4J_VERSION}")
-    testImplementation("org.junit.jupiter:junit-jupiter:${DepData.JUNIT_VERSION}")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:${DepData.JUNIT_LAUNCHER_VERSION}")
+    testImplementation(libs.slf4j)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform)
 }
 
 
@@ -351,10 +334,10 @@ mavenPublishing {
 
     signAllPublications()
 
-    coordinates("com.cjburkey.claimchunk", DepData.ARCHIVES_BASE_NAME, DepData.THIS_VERSION)
+    coordinates("com.cjburkey.claimchunk", Consts.ARCHIVES_BASE_NAME, Consts.THIS_VERSION)
 
     pom {
-        name.set(DepData.PLUGIN_NAME)
+        name.set(Consts.PLUGIN_NAME)
         description.set("Spigot/Paper plugin allowing players to claim chunks")
         inceptionYear.set("2017")
         url.set("https://github.com/cjburkey01/ClaimChunk")
