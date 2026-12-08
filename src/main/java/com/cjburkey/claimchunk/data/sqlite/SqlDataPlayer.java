@@ -1,6 +1,5 @@
 package com.cjburkey.claimchunk.data.sqlite;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;

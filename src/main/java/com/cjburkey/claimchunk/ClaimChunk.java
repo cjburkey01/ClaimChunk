@@ -22,6 +22,7 @@ import com.cjburkey.claimchunk.update.*;
 import com.cjburkey.claimchunk.worldguard.WorldGuardHandler;
 
 import lombok.Getter;
+
 import org.bstats.MetricsBase;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.*;
@@ -345,18 +346,16 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     private void doUpdateCheck() {
         try {
             // Get the latest online plugin version
-            availableVersion = UpdateChecker.getLatestRelease("cjburkey01", "ClaimChunk");
-
-            // Make sure the latest available version is valid
-            if (availableVersion == null) {
+            try {
+                availableVersion = UpdateChecker.getLatestRelease("cjburkey01", "ClaimChunk");
+            } catch (RuntimeException e) {
                 Utils.err("Failed to get latest version of ClaimChunk from GitHub");
                 return;
             }
 
             if (availableVersion.isNewerThan(version)) {
                 // If the latest available version is newer than the current plugin version, the
-                // server
-                // should be updated
+                // server should be updated
                 updateAvailable = true;
                 Utils.log(
                         "An update for ClaimChunk is available! Your version: %s | Latest version:"

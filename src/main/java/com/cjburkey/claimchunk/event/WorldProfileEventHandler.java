@@ -117,13 +117,14 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
         }
     }
 
-    /** Event handler for when a block is changed by a wither boss explosion. */
+    /** Event handler for when a block is changed by either wither boss/skull explosion or a wind charge. */
     @EventHandler
     public void onBlockExplode(EntityChangeBlockEvent event) {
         if (event != null
                 && !event.isCancelled()
                 && (event.getEntityType() == EntityType.WITHER
-                        || event.getEntityType() == EntityType.WITHER_SKULL)) {
+                        || event.getEntityType() == EntityType.WITHER_SKULL
+                        || event.getEntityType() == EntityType.WIND_CHARGE)) {
             onExplosionForBlockEvent(() -> event.setCancelled(true), event.getBlock());
         }
     }
