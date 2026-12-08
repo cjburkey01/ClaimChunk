@@ -11,8 +11,8 @@ import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
-import com.cjburkey.claimchunk.integration.lwc.LWCHandler;
 import com.cjburkey.claimchunk.integration.worldguard.WorldGuardHandler;
+import com.cjburkey.claimchunk.layer.LWCInitLayer;
 import com.cjburkey.claimchunk.layer.PlaceholderInitLayer;
 import com.cjburkey.claimchunk.layer.PrereqsInitLayer;
 import com.cjburkey.claimchunk.player.*;
@@ -129,6 +129,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     private final ClaimChunkLayerHandler modularLayerHandler = new ClaimChunkLayerHandler(this);
     @Getter private final PrereqsInitLayer prereqHandlerLayer = new PrereqsInitLayer();
     @Getter private final PlaceholderInitLayer placeholderLayer = new PlaceholderInitLayer();
+    @Getter private final LWCInitLayer lwcInitLayer = new LWCInitLayer();
 
     public ClaimChunk() {}
 
@@ -224,6 +225,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     @Override
     public void onEnable() {
+
         // Enable each layer
         modularLayerHandler.onEnable();
 
@@ -301,12 +303,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
         Utils.debug("Loaded rank data.");
 
-        if (LWCHandler.registerLwcModule(this)) {
-            Utils.log("Added LWC module");
-        } else {
-            Utils.log("LWC not installed, skipping integration");
-        }
-
         // Save our converted profile information after the worlds for the server have been loaded
         fromPre0023.saveConvertedProfiles();
 
@@ -340,6 +336,9 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
         if (!modularLayerHandler.insertLayer(placeholderLayer)) {
             Utils.err("Failed to add placeholder layer (somehow?)");
+        }
+        if (!modularLayerHandler.insertLayer(lwcInitLayer)) {
+            Utils.err("Failed to add LWC layer (somehow?)");
         }
     }
 
@@ -698,9 +697,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         modularLayerHandler.onDisable();
 
         // Remove LWC module
-        if (LWCHandler.removeLwcModules(this)) {
-            Utils.log("Removed LWC module");
-        }
+
 
         // Unregister the command so it can be re-registered upon reload.
         mainCommand.removeFromMap();

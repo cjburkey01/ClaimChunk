@@ -7,7 +7,6 @@ import com.cjburkey.claimchunk.placeholder.ClaimChunkPlaceholders;
 
 import lombok.Getter;
 
-@SuppressWarnings("LombokGetterMayBeUsed")
 public class PlaceholderInitLayer implements IClaimChunkLayer {
 
     @Getter private ClaimChunkPlaceholders placeholders;

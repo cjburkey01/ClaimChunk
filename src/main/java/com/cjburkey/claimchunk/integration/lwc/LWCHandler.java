@@ -1,14 +1,23 @@
 package com.cjburkey.claimchunk.integration.lwc;
 
 import com.cjburkey.claimchunk.ClaimChunk;
+import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
+import lombok.Getter;
 
+import org.bukkit.Chunk;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
 public final class LWCHandler {
 
-    public static boolean registerLwcModule(@NotNull ClaimChunk claimChunk) {
+    @Getter private static boolean lwcPresent = false;
+
+    public static boolean initLWC(@NotNull IClaimChunkPlugin claimChunk) {
         try {
-            new LWCModule(claimChunk).register();
+            if (claimChunk.getConfigHandler().getPreventProtectionCreationInOtherPlayersChunks()) {
+                new LWCModule((ClaimChunk) claimChunk).register();
+            }
+            lwcPresent = true;
             return true;
         } catch (NoClassDefFoundError ignored) {
         }
@@ -17,8 +26,20 @@ public final class LWCHandler {
 
     public static boolean removeLwcModules(ClaimChunk claimChunk) {
         try {
-            LWCModule.unregister(claimChunk);
+            LWCApi.unregister(claimChunk);
             return true;
+        } catch (NoClassDefFoundError ignored) {
+        }
+        return false;
+    }
+
+    public static boolean lwcPresentAndChunkContainsProtectionsByOtherPlayer(
+            Chunk chunk, Player claimer) {
+        if (!lwcPresent) {
+            return false;
+        }
+        try {
+            return LWCApi.containsProtectionsByPlayersOtherThan(chunk, claimer);
         } catch (NoClassDefFoundError ignored) {
         }
         return false;

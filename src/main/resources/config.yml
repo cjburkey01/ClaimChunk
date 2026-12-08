@@ -50,6 +50,10 @@ worldguard:
   allowClaimingInNonGuardedWorlds: true
   allowAdminOverride: true
 
+lwc:
+  preventProtectionCreationInOtherPlayersChunks: true
+  preventClaimsWithOtherPlayerLWCProtections: false
+
 economy:
   useEconomy: true
   claimPrice: 100.0

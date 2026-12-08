@@ -92,6 +92,11 @@ public class ClaimChunkConfig {
     @Getter private boolean allowClaimsInWGRegionsByDefault;
     @Getter private boolean allowClaimingInNonWGWorlds;
 
+    /* LWC */
+
+    @Getter private boolean preventProtectionCreationInOtherPlayersChunks;
+    @Getter private boolean preventClaimsWithOtherPlayerLWCProtections;
+
     /* Floodclaim */
 
     @Getter private boolean floodClaimEnabled;
@@ -170,6 +175,11 @@ public class ClaimChunkConfig {
         allowWGAdminOverride = getBool("worldguard", "allowAdminOverride");
         allowClaimsInWGRegionsByDefault = getBool("worldguard", "allowClaimsInRegionsByDefault");
         allowClaimingInNonWGWorlds = getBool("worldguard", "allowClaimingInNonGuardedWorlds");
+
+        preventProtectionCreationInOtherPlayersChunks =
+                getBool("lwc", "preventProtectionCreationInOtherPlayersChunks");
+        preventClaimsWithOtherPlayerLWCProtections =
+                getBool("lwc", "preventClaimsWithOtherPlayerLWCProtections");
 
         floodClaimEnabled = getBool("floodclaim", "enabled");
         floodClaimMaxIter = getInt("floodclaim", "maximumIterations");

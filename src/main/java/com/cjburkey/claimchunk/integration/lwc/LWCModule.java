@@ -24,10 +24,6 @@ public class LWCModule extends JavaModule {
         LWC.getInstance().getModuleLoader().registerModule(claimChunk, this);
     }
 
-    protected static void unregister(ClaimChunk claimChunk) {
-        LWC.getInstance().getModuleLoader().removeModules(claimChunk);
-    }
-
     @Override
     public void onRegisterProtection(LWCProtectionRegisterEvent event) {
         if (event == null || event.isCancelled()) {

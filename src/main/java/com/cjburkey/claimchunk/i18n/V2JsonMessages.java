@@ -53,6 +53,8 @@ public final class V2JsonMessages {
     public String claimFrees = "&aFirst %%COUNT%% chunks are free!";
     public String claimNotEnoughMoney = "&cYou do not have enough money";
     public String nearChunkSearch = "&cYou are too close to another chunk";
+    public String claimHasOtherPlayersLwc =
+            "&cThis chunk contains protections created with LWC by another player";
 
     // Give localization
     public String giveNoPerm = "&cYou do not have permission to give chunks";
@@ -180,7 +182,8 @@ public final class V2JsonMessages {
     public String chunkCancelUnclaimedBlockPlace =
             "&cYou can't place &e%%BLOCK%%&c in unclaimed chunks";
     public String chunkCancelPearlLaunch = "&cYou can't use ender pearls in &e%%OWNER%%&c's chunk";
-    public String chunkCancelRegisterLwc = "&cYou can't create a protection in &e%%OWNER%%&c's chunk";
+    public String chunkCancelRegisterLwc =
+            "&cYou can't create a protection in &e%%OWNER%%&c's chunk";
 
     // AdminOverride localization
     public String adminOverrideEnable = "&eYou now have protection bypass";
@@ -355,7 +358,8 @@ public final class V2JsonMessages {
         }
     }
 
-    public static void sendLWCBlockedMessage(@NotNull Player player, @NotNull ClaimChunk claimChunk, @NotNull UUID chunkOwner) {
+    public static void sendLWCBlockedMessage(
+            @NotNull Player player, @NotNull ClaimChunk claimChunk, @NotNull UUID chunkOwner) {
         final String ownerName = claimChunk.getPlayerHandler().getChunkName(chunkOwner);
         String msg = claimChunk.getMessages().chunkCancelRegisterLwc;
         String localizedOwner =
