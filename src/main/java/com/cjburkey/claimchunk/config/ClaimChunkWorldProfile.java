@@ -71,6 +71,7 @@ public class ClaimChunkWorldProfile {
     private static final String WATER_SPREAD_KEY = "allow_spread.water";
     private static final String LAVA_SPREAD_KEY = "allow_spread.lava";
     private static final String PISTON_EXTEND_KEY = "allow_piston";
+    private static final String STRUCTURE_GROW_KEY = "allow_growth";
 
     /** The fire spread config protection profile. */
     public FullSpreadProfile fireSpread = new FullSpreadProfile();
@@ -83,6 +84,9 @@ public class ClaimChunkWorldProfile {
 
     /** The piston extension config protection profile. */
     public SpreadProfile pistonExtend = new SpreadProfile();
+
+    /** The sapling/mushroom growth config protection profile. */
+    public SpreadProfile structureGrow = new SpreadProfile();
 
     /** A set of blocks for which to deny neighboring (same) block placement. */
     public final HashSet<Material> preventAdjacent =
@@ -146,6 +150,7 @@ public class ClaimChunkWorldProfile {
         this.waterSpread = old.waterSpread;
         this.lavaSpread = old.lavaSpread;
         this.pistonExtend = old.pistonExtend;
+        this.structureGrow = old.structureGrow;
 
         // Copy adjacent prevention
         this.preventAdjacent.addAll(old.preventAdjacent);
@@ -471,6 +476,8 @@ public class ClaimChunkWorldProfile {
         lavaSpread.toCCConfig(config, LAVA_SPREAD_KEY);
         // Piston protection configs
         pistonExtend.toCCConfig(config, PISTON_EXTEND_KEY);
+        // Sapling growth protection configs
+        structureGrow.toCCConfig(config, STRUCTURE_GROW_KEY);
 
         // Change types of adjacent blocks to check, empty this list to stop checking
         config.setList("_.preventAdjacent", preventAdjacent);
@@ -556,6 +563,8 @@ public class ClaimChunkWorldProfile {
         lavaSpread.fromCCConfig(config, LAVA_SPREAD_KEY);
         // Load piston protection properties
         pistonExtend.fromCCConfig(config, PISTON_EXTEND_KEY);
+        // Load sapling growth protection properties
+        structureGrow.fromCCConfig(config, STRUCTURE_GROW_KEY);
 
         // Load list of adjacent block types to check
         preventAdjacent.clear();

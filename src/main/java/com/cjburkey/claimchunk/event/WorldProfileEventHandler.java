@@ -31,6 +31,7 @@ import org.bukkit.event.hanging.HangingBreakEvent;
 import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.vehicle.VehicleEntityCollisionEvent;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -498,6 +499,13 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
                     event.getBlock(),
                     event.getDirection(),
                     event.getBlocks());
+        }
+    }
+
+    @EventHandler
+    public void onStructureGrow(StructureGrowEvent event) {
+        if (event != null && !event.isCancelled()) {
+            onStructureGrow(event.getLocation(), event.getBlocks());
         }
     }
 
@@ -988,6 +996,69 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
                         cancel.run();
                         return;
                     }
+                }
+            }
+        }
+    }
+
+    private void onStructureGrow(
+            @NotNull Location sapling,
+            @NotNull List<BlockState> blocks) {
+        // Get the world for this profile
+        World saplingWorld = sapling.getWorld();
+        if (saplingWorld == null) {
+            Utils.warn("onSaplingGrow called when the sapling location's world is null?");
+            return;
+        }
+        ClaimChunkWorldProfile profile =
+                claimChunk.getProfileHandler().getProfile(saplingWorld.getName());
+
+        if (profile.enabled) {
+            // Get the source and target chunks
+            UUID sourceChunkOwner = claimChunk.getChunkHandler().getOwner(sapling.getChunk());
+
+            HashSet<BlockState> blockSet = new HashSet<>(blocks);
+
+            // Loop through all of the involved blocks
+            for (BlockState block : blockSet) {
+                UUID targetChunkOwner = claimChunk.getChunkHandler().getOwner(block.getChunk());
+
+                // Check whether this chunk should be protected based on the online/offline protection
+                boolean onlineOfflineProtection = targetChunkOwner == null
+                        || shouldProtectOwnerChunks(
+                        targetChunkOwner, claimChunk.getServer(), profile);
+                // If we find any protected chunks, we're gonna have to check further
+                if (!onlineOfflineProtection) {
+                    // Protection is disabled, skip
+                    continue;
+                }
+
+                // Check if unclaimed to claimed piston actions are protected
+                if (sourceChunkOwner == null && !profile.structureGrow.fromUnclaimedIntoClaimed) {
+                    if (targetChunkOwner != null) {
+                        blocks.remove(block);
+                        continue;
+                    }
+                }
+
+                // Check if claimed to unclaimed piston actions are protected
+                if (sourceChunkOwner != null && !profile.structureGrow.fromClaimedIntoUnclaimed) {
+                        if (targetChunkOwner == null) {
+                            blocks.remove(block);
+                            continue;
+                        }
+                }
+
+                // Check if claimed to claimed piston actions are protected
+                if (sourceChunkOwner != null && !profile.structureGrow.fromClaimedIntoDiffClaimed) {
+                    if (targetChunkOwner != null
+                                && !targetChunkOwner.equals(sourceChunkOwner)
+                                && !claimChunk
+                                .getPlayerHandler()
+                                .hasPermission(
+                                        "place", new ChunkPos(block.getChunk()), sourceChunkOwner)) {
+                        blocks.remove(block);
+                        }
                 }
             }
         }
