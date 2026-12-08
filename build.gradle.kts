@@ -15,7 +15,7 @@ object Consts {
 
     const val LATEST_MC_VERSION = "26.3"
     const val LIVE_VERSION = "0.1.0-RC1"
-    const val THIS_VERSION = "0.1.0-RC1"
+    const val THIS_VERSION = "0.1.0-RC2"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
@@ -79,7 +79,6 @@ tasks {
 
     java {
         withSourcesJar()
-        withJavadocJar()
     }
 
     // We don't actually include any other libraries now
@@ -300,6 +299,7 @@ repositories {
     maven("https://eldonexus.de/repository/maven-public")
     maven("https://hub.spigotmc.org/nexus/content/groups/public/")
     maven("https://jitpack.io")
+    maven("https://repo.codemc.io/pop4959")
 }
 
 dependencies {
@@ -310,6 +310,7 @@ dependencies {
     compileOnly(libs.worldedit.core)
     compileOnly(libs.worldguard.bukkit)
     compileOnly(libs.placeholder.api)
+    compileOnly(libs.lwcx)
 
     // We need these during runtime!
     implementation(libs.sqlite.jdbc)

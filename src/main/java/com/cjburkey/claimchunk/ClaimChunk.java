@@ -11,6 +11,8 @@ import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
+import com.cjburkey.claimchunk.integration.lwc.LWCHandler;
+import com.cjburkey.claimchunk.integration.worldguard.WorldGuardHandler;
 import com.cjburkey.claimchunk.layer.PlaceholderInitLayer;
 import com.cjburkey.claimchunk.layer.PrereqsInitLayer;
 import com.cjburkey.claimchunk.player.*;
@@ -19,7 +21,6 @@ import com.cjburkey.claimchunk.service.prereq.claim.*;
 import com.cjburkey.claimchunk.smartcommand.CCBukkitCommand;
 import com.cjburkey.claimchunk.transition.FromPre0023;
 import com.cjburkey.claimchunk.update.*;
-import com.cjburkey.claimchunk.worldguard.WorldGuardHandler;
 
 import lombok.Getter;
 
@@ -299,6 +300,12 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             e.printStackTrace();
         }
         Utils.debug("Loaded rank data.");
+
+        if (LWCHandler.registerLwcModule(this)) {
+            Utils.log("Added LWC module");
+        } else {
+            Utils.log("LWC not installed, skipping integration");
+        }
 
         // Save our converted profile information after the worlds for the server have been loaded
         fromPre0023.saveConvertedProfiles();
@@ -689,6 +696,11 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     public void onDisable() {
         // Disable each layer
         modularLayerHandler.onDisable();
+
+        // Remove LWC module
+        if (LWCHandler.removeLwcModules(this)) {
+            Utils.log("Removed LWC module");
+        }
 
         // Unregister the command so it can be re-registered upon reload.
         mainCommand.removeFromMap();

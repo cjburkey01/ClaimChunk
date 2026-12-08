@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.service.prereq.claim;
 
 import com.cjburkey.claimchunk.Utils;
-import com.cjburkey.claimchunk.worldguard.WorldGuardHandler;
+import com.cjburkey.claimchunk.integration.worldguard.WorldGuardHandler;
 
 import org.jetbrains.annotations.NotNull;
 

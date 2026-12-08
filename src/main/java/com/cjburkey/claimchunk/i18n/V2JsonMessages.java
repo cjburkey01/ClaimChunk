@@ -180,6 +180,7 @@ public final class V2JsonMessages {
     public String chunkCancelUnclaimedBlockPlace =
             "&cYou can't place &e%%BLOCK%%&c in unclaimed chunks";
     public String chunkCancelPearlLaunch = "&cYou can't use ender pearls in &e%%OWNER%%&c's chunk";
+    public String chunkCancelRegisterLwc = "&cYou can't create a protection in &e%%OWNER%%&c's chunk";
 
     // AdminOverride localization
     public String adminOverrideEnable = "&eYou now have protection bypass";
@@ -352,6 +353,14 @@ public final class V2JsonMessages {
                     player,
                     replaceOwnerAndLocalizedMsg(player, msg, ownerName, "%%BLOCK%%", blockName));
         }
+    }
+
+    public static void sendLWCBlockedMessage(@NotNull Player player, @NotNull ClaimChunk claimChunk, @NotNull UUID chunkOwner) {
+        final String ownerName = claimChunk.getPlayerHandler().getChunkName(chunkOwner);
+        String msg = claimChunk.getMessages().chunkCancelRegisterLwc;
+        String localizedOwner =
+                ownerName == null ? claimChunk.getMessages().unknownChunkOwner : ownerName;
+        Utils.toPlayer(player, replaceLocalizedMsg(player, msg, "%%OWNER%%", localizedOwner));
     }
 
     public static void sendAccessDeniedPearlMessage(

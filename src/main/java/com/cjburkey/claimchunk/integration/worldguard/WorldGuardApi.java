@@ -1,4 +1,4 @@
-package com.cjburkey.claimchunk.worldguard;
+package com.cjburkey.claimchunk.integration.worldguard;
 
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
@@ -16,7 +16,7 @@ import org.bukkit.Chunk;
 
 /**
  * THIS CLASS IS A RAW IMPLEMENTATION IT WILL CRASH IF WORLD GUARD IS NOT PRESENT USE {@link
- * com.cjburkey.claimchunk.worldguard.WorldGuardHandler} instead
+ * WorldGuardHandler} instead
  */
 class WorldGuardApi {
 

@@ -118,7 +118,10 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
         }
     }
 
-    /** Event handler for when a block is changed by either wither boss/skull explosion or a wind charge. */
+    /**
+     * Event handler for when a block is changed by either wither boss/skull explosion or a wind
+     * charge.
+     */
     @EventHandler
     public void onBlockExplode(EntityChangeBlockEvent event) {
         if (event != null
@@ -1001,9 +1004,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
         }
     }
 
-    private void onStructureGrow(
-            @NotNull Location sapling,
-            @NotNull List<BlockState> blocks) {
+    private void onStructureGrow(@NotNull Location sapling, @NotNull List<BlockState> blocks) {
         // Get the world for this profile
         World saplingWorld = sapling.getWorld();
         if (saplingWorld == null) {
@@ -1023,10 +1024,12 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
             for (BlockState block : blockSet) {
                 UUID targetChunkOwner = claimChunk.getChunkHandler().getOwner(block.getChunk());
 
-                // Check whether this chunk should be protected based on the online/offline protection
-                boolean onlineOfflineProtection = targetChunkOwner == null
-                        || shouldProtectOwnerChunks(
-                        targetChunkOwner, claimChunk.getServer(), profile);
+                // Check whether this chunk should be protected based on the online/offline
+                // protection
+                boolean onlineOfflineProtection =
+                        targetChunkOwner == null
+                                || shouldProtectOwnerChunks(
+                                        targetChunkOwner, claimChunk.getServer(), profile);
                 // If we find any protected chunks, we're gonna have to check further
                 if (!onlineOfflineProtection) {
                     // Protection is disabled, skip
@@ -1043,22 +1046,24 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
 
                 // Check if claimed to unclaimed piston actions are protected
                 if (sourceChunkOwner != null && !profile.structureGrow.fromClaimedIntoUnclaimed) {
-                        if (targetChunkOwner == null) {
-                            blocks.remove(block);
-                            continue;
-                        }
+                    if (targetChunkOwner == null) {
+                        blocks.remove(block);
+                        continue;
+                    }
                 }
 
                 // Check if claimed to claimed piston actions are protected
                 if (sourceChunkOwner != null && !profile.structureGrow.fromClaimedIntoDiffClaimed) {
                     if (targetChunkOwner != null
-                                && !targetChunkOwner.equals(sourceChunkOwner)
-                                && !claimChunk
-                                .getPlayerHandler()
-                                .hasPermission(
-                                        "place", new ChunkPos(block.getChunk()), sourceChunkOwner)) {
+                            && !targetChunkOwner.equals(sourceChunkOwner)
+                            && !claimChunk
+                                    .getPlayerHandler()
+                                    .hasPermission(
+                                            "place",
+                                            new ChunkPos(block.getChunk()),
+                                            sourceChunkOwner)) {
                         blocks.remove(block);
-                        }
+                    }
                 }
             }
         }

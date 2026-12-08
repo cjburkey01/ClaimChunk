@@ -1,12 +1,12 @@
-package com.cjburkey.claimchunk.worldguard;
+package com.cjburkey.claimchunk.integration.worldguard;
 
-import static com.cjburkey.claimchunk.worldguard.WorldGuardApi.*;
+import static com.cjburkey.claimchunk.integration.worldguard.WorldGuardApi.*;
 
 import com.cjburkey.claimchunk.ClaimChunk;
 
 import org.bukkit.Chunk;
 
-/** Safe wrapper for {@link com.cjburkey.claimchunk.worldguard.WorldGuardApi} */
+/** Safe wrapper for {@link WorldGuardApi} */
 public class WorldGuardHandler {
 
     private static boolean loaded = false;

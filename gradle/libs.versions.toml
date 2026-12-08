@@ -11,6 +11,7 @@ vault-api = "1.7.1"
 worldedit-core = "7.4.2"
 worldguard-bukkit = "7.0.17"
 placeholder-api = "2.12.3"
+lwcx = "2.4.2"
 # Runtime
 sqlite-jdbc = "3.42.0.1"
 persistence-api = "3.2.0"
@@ -42,6 +43,7 @@ persistence-api = { group = "jakarta.persistence", name = "jakarta.persistence-a
 transaction-api = { group = "jakarta.transaction", name = "jakarta.transaction-api", version.ref = "transaction-api" }
 q2o = { group = "com.github.h-thurow", name = "q2o", version.ref = "q2o" }
 bstats = { group = "org.bstats", name = "bstats-bukkit", version.ref = "bstats" }
+lwcx = { group = "com.griefcraft", name = "lwc", version.ref="lwcx" }
 # Testing
 slf4j = { group = "org.slf4j", name = "slf4j-simple", version.ref = "slf4j" }
 junit-jupiter = { group = "org.junit.jupiter", name = "junit-jupiter", version.ref = "junit-jupiter" }

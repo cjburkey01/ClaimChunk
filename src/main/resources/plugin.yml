@@ -17,6 +17,7 @@ softdepend:
   - 'WorldGuard'
   - 'Vault'
   - 'PlaceholderAPI'
+  - 'LWC'
   # Temporary fix for economy not being loaded lazily, add support for this
   # specific economy plugin
   - 'RetroConomy'
