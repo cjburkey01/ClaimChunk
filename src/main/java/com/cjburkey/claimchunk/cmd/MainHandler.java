@@ -6,6 +6,7 @@ import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.chunk.ChunkHandler;
 import com.cjburkey.claimchunk.chunk.ChunkOutlineHandler;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
+import com.cjburkey.claimchunk.player.PlayerHandler;
 import com.cjburkey.claimchunk.rank.RankHandler;
 import com.cjburkey.claimchunk.service.prereq.claim.*;
 
@@ -117,7 +118,7 @@ public final class MainHandler {
         }
     }
 
-    public void claimChunk(Player p, ChunkPos loc) {
+    public void claimChunk(Player p, Chunk loc) {
         final ChunkHandler chunkHandler = claimChunk.getChunkHandler();
 
         claimChunk
@@ -134,14 +135,20 @@ public final class MainHandler {
                             // Claim the chunk if nothing is wrong
                             ChunkPos pos =
                                     chunkHandler.claimChunk(
-                                            loc.world(), loc.x(), loc.z(), p.getUniqueId());
+                                            loc.getWorld(),
+                                            loc.getX(),
+                                            loc.getZ(),
+                                            p.getUniqueId());
 
                             // Error check, though it *shouldn't* occur
                             if (pos == null) {
                                 Utils.err(
                                         "Failed to claim chunk (%s, %s) in world %s for player %s."
                                                 + " The data handler returned a null position?",
-                                        loc.x(), loc.z(), loc.world(), p.getName());
+                                        loc.getX(),
+                                        loc.getZ(),
+                                        loc.getWorld().getName(),
+                                        p.getName());
                                 return;
                             }
 
@@ -309,12 +316,9 @@ public final class MainHandler {
         for (String accessor : accessors) accessChunk(p, accessor, arguments, accessors.length > 1);
     }
 
-    @Deprecated
     private boolean giveAccess(
             Player owner, ChunkPos chunk, UUID other, Map<String, Boolean> permissions) {
-        return false;
-
-        /*if (owner.getUniqueId().equals(other)) {
+        if (owner.getUniqueId().equals(other)) {
             Utils.toPlayer(owner, claimChunk.getMessages().accessOneself);
             return false;
         }
@@ -333,17 +337,15 @@ public final class MainHandler {
         existingPermissions.forEach(permissions::putIfAbsent);
 
         playerHandler.changePermissions(chunk, other, permissions);
-        return true;*/
+        return true;
     }
 
-    @Deprecated
     public void checkAccess(Player p) {
         checkAccess(p, null);
     }
 
-    @Deprecated
     public void checkAccess(Player p, String playerToQuery) {
-        /*if (!Utils.hasPerm(p, true, "access")) {
+        if (!Utils.hasPerm(p, true, "access")) {
             Utils.toPlayer(p, claimChunk.getMessages().accessNoPerm);
             return;
         }
@@ -416,12 +418,11 @@ public final class MainHandler {
                                 + " - "
                                 + claimChunk.getMessages().checkAccessNoPlayersHaveAccess);
             }
-        }*/
+        }
     }
 
-    @Deprecated
     public void revokeAccess(Player p, String[] playersToRevoke, boolean allChunks) {
-        /*if (!Utils.hasPerm(p, true, "access")) {
+        if (!Utils.hasPerm(p, true, "access")) {
             Utils.toPlayer(p, claimChunk.getMessages().accessNoPerm);
             return;
         }
@@ -457,7 +458,7 @@ public final class MainHandler {
             }
 
             Utils.toPlayer(p, message);
-        }*/
+        }
     }
 
     public void giveChunk(Player giver, Chunk chunk, String newOwner) {

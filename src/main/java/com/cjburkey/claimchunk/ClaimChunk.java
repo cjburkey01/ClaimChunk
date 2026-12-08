@@ -6,13 +6,10 @@ import com.cjburkey.claimchunk.chunk.*;
 import com.cjburkey.claimchunk.cmd.*;
 import com.cjburkey.claimchunk.config.ClaimChunkWorldProfileHandler;
 import com.cjburkey.claimchunk.config.ccconfig.*;
+import com.cjburkey.claimchunk.data.DataConvert;
 import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
-import com.cjburkey.claimchunk.flag.CCInteractClasses;
-import com.cjburkey.claimchunk.flag.CCPermFlags;
-import com.cjburkey.claimchunk.flag.FlagHandler;
-import com.cjburkey.claimchunk.gui.CCGuiHandler;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.cjburkey.claimchunk.layer.PlaceholderInitLayer;
 import com.cjburkey.claimchunk.layer.PrereqsInitLayer;
@@ -38,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
 
 // TODO: Split this plugin up into services that users can use
 //       Services:
@@ -69,7 +67,7 @@ import java.lang.reflect.Field;
 //          • ChunkAutoUnclaimEvent
 //              • UUID owner, List<Chunk>
 
-public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
+public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     /**
      * External quick access to the main ClaimChunk class.
@@ -112,12 +110,6 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     // The main handler (may not always be here, please don't rely on this)
     @Getter private MainHandler mainHandler;
     @Getter private ChunkOutlineHandler chunkOutlineHandler;
-    @Getter private CCGuiHandler guiHandler;
-
-    // An instance of the permission flag handler
-    @Getter private FlagHandler flagHandler;
-    @Getter private CCInteractClasses interactClasses;
-    @Getter private CCPermFlags permFlags;
 
     // Config conversion storage
     private FromPre0023 fromPre0023;
@@ -133,18 +125,16 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     // ClaimChunk will be split into different pieces, many of which should be toggleable in the
     // config.
     // TODO: blah blah
-    private ClaimChunkLayerHandler modularLayerHandler;
+    private final ClaimChunkLayerHandler modularLayerHandler = new ClaimChunkLayerHandler(this);
     @Getter private final PrereqsInitLayer prereqHandlerLayer = new PrereqsInitLayer();
     @Getter private final PlaceholderInitLayer placeholderLayer = new PlaceholderInitLayer();
 
-    public ClaimChunk() {
-    }
+    public ClaimChunk() {}
 
     @Override
     public void onLoad() {
         // Assign the global instance to this instance of the plugin
         instance = this;
-        modularLayerHandler = new ClaimChunkLayerHandler(this);
 
         // Initialize static utilities
         Utils.init(this);
@@ -184,13 +174,8 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         Particle particle;
         try {
             particle = Particle.valueOf(config.getChunkOutlineParticle());
-        } catch (Exception ignored1) {
-            // 1.20.6 API changed, so uhhh do this for now?
-            try {
-                particle = Particle.valueOf("SMOKE_NORMAL");
-            } catch (Exception ignored2) {
-                particle = Particle.valueOf("SMOKE");
-            }
+        } catch (Exception e) {
+            particle = Particle.SMOKE;
         }
         chunkOutlineHandler =
                 new ChunkOutlineHandler(
@@ -213,29 +198,6 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             }
         } else {
             Utils.log("Skipped registering WorldGuard flag, it's already initialized");
-        }
-
-        // Initialize block/entity classes and write the file that lists them for admin reference
-        interactClasses = new CCInteractClasses(true);
-        File interactClassesFile = new File(getDataFolder(), "classes.yml");
-        try {
-            boolean existed = interactClassesFile.exists();
-            interactClasses.toYaml().save(interactClassesFile);
-            if (!existed) {
-                Utils.log("Created classes reference file at classes.yml :)");
-            }
-        } catch (Exception e) {
-            Utils.warn(
-                    "Failed to write classes.yml file. This doesn't really matter, but something"
-                            + " else is probably wrong!");
-        }
-
-        permFlags = new CCPermFlags(this);
-        try {
-            permFlags.load(new File(getDataFolder(), "flags.yml"), this, "flags.yml");
-            Utils.log("Loaded permission flags from flags.yml");
-        } catch (Exception e) {
-            throw new RuntimeException("Failed to load permission flags from flags.yml!", e);
         }
     }
 
@@ -290,7 +252,6 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         chunkHandler = new ChunkHandler(dataHandler, this);
         playerHandler = new PlayerHandler(dataHandler, this);
-        flagHandler = new FlagHandler(permFlags, dataHandler);
 
         // As of version 0.0.23, the `ranks.json` file will be located in
         // `/plugins/ClaimChunk` instead of `/plugins/ClaimChunk/data` to make
@@ -298,7 +259,11 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // file to the new location if an old one exists but the new one
         // doesn't. The old file *won't be deleted* but it won't be loaded
         // once the new one exists either.
-        rankHandler = new RankHandler(new File(getDataFolder(), "/ranks.json"), this);
+        rankHandler =
+                new RankHandler(
+                        new File(getDataFolder(), "/ranks.json"),
+                        new File(getDataFolder(), "/data/ranks.json"),
+                        this);
 
         // Initialize the messages displayed to the player
         initMessages();
@@ -306,6 +271,10 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Initialize all the subcommands
         setupNewCommands();
         Utils.debug("Commands set up.");
+
+        // Register the event handlers we'll use
+        setupEvents();
+        Utils.debug("Events set up.");
 
         // Load the stored data
         try {
@@ -351,10 +320,6 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
                 .scheduleSyncRepeatingTask(this, this::handleAutoUnclaim, check, check);
         Utils.debug("Scheduled unclaimed chunk checker.");
 
-        // Register the event handlers we'll use
-        setupEvents();
-        Utils.debug("Events set up.");
-
         // Done!
         Utils.log("Initialization complete.");
     }
@@ -381,12 +346,16 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     private void doUpdateCheck() {
         try {
             // Get the latest online plugin version
-            availableVersion = UpdateChecker.getLatestRelease("cjburkey01", "ClaimChunk");
+            try {
+                availableVersion = UpdateChecker.getLatestRelease("cjburkey01", "ClaimChunk");
+            } catch (RuntimeException e) {
+                Utils.err("Failed to get latest version of ClaimChunk from GitHub");
+                return;
+            }
 
             if (availableVersion.isNewerThan(version)) {
                 // If the latest available version is newer than the current plugin version, the
-                // server
-                // should be updated
+                // server should be updated
                 updateAvailable = true;
                 Utils.log(
                         "An update for ClaimChunk is available! Your version: %s | Latest version:"
@@ -410,29 +379,10 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             try {
                 // Service ID obtained from https://bstats.org/what-is-my-plugin-id
                 Metrics metrics = new Metrics(this, 5179);
-                Utils.log("Anonymous metrics collection is enabled in the ClaimChunk config.");
-                Utils.log(
-                        "It may be disabled either in plugins/ClaimChunk/config.yml (only for"
-                            + " ClaimChunk) or plugins/bStats/config.yml (for all plugins that use"
-                            + " bStats)");
-
                 if (checkBStats(metrics)) {
-                    Utils.log("bStats is reporting that it is enabled.");
-
-                    if (config.getShowExtraInfoOnAnonymousMetrics()) {
-                        Utils.log(
-                                "Your anonymous player data is contributing to gauge my player"
-                                        + " base!");
-                        Utils.log(
-                                "To view the same statistics I can view, visit"
-                                        + " https://bstats.org/plugin/bukkit/ClaimChunk/5179");
-
-                        // Only show this once, since it's not considered debug spam!
-                        getConfig().set("log.showExtraInfoOnAnonymousMetrics", false);
-                        saveConfig();
-                    }
+                    Utils.debug("Enabled anonymous metrics collection with bStats.");
                 } else {
-                    Utils.log("bStats is disabled, so it is NOT sending any data!");
+                    Utils.debug("Anonymous metric collection is disabled in the bStats config.");
                 }
             } catch (Exception e) {
                 Utils.err("Failed to initialize anonymous metrics collection: %s", e.getMessage());
@@ -442,13 +392,69 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
     }
 
+    @SuppressWarnings("CommentedOutCode")
     private boolean initDataHandler() {
-        // Only initialize the data handler if another plugin hasn't substituted one already
+        // Initialize the data handler if another plugin hasn't substituted one already
+        /*if (dataHandler == null) {
+            // The ternary operator is great
+            // But it's ugly sometimes
+            // Yuck!
+            dataHandler =
+                    (config.getUseDatabase())
+                            ? ((config.getGroupRequests())
+                                    ? new BulkMySQLDataHandler<>(
+                                            this,
+                                            this::createJsonDataHandler,
+                                            JsonDataHandler::deleteFiles)
+                                    : new MySQLDataHandler<>(
+                                            this,
+                                            this::createJsonDataHandler,
+                                            JsonDataHandler::deleteFiles))
+                            : createJsonDataHandler();
+        }*/
         if (dataHandler == null) {
             File dataFolder = new File(getDataFolder(), "/data");
-            if (dataFolder.mkdirs()) Utils.debug("Create ClaimChunk data folder");
+            dataFolder.mkdirs();
             File sqliteFile = new File(dataFolder, "/claimAndPlayerData.sqlite3");
+            File oldClaimedFile = new File(dataFolder, "/claimedChunks.json");
+            File oldPlayerFile = new File(dataFolder, "/playerData.json");
+            boolean oldUseDb = config.getUseDatabase();
+
+            IClaimChunkDataHandler oldDataHandler = null;
+            if (!sqliteFile.exists()
+                    && (oldUseDb || (oldClaimedFile.exists() && oldPlayerFile.exists()))) {
+                oldDataHandler =
+                        oldUseDb
+                                ? ((config.getGroupRequests())
+                                        ? new BulkMySQLDataHandler<>(
+                                                this, this::createJsonDataHandler, ignored -> {})
+                                        : new MySQLDataHandler<>(
+                                                this, this::createJsonDataHandler, ignored -> {}))
+                                : createJsonDataHandler();
+            }
+
             dataHandler = new SqLiteDataHandler(sqliteFile);
+
+            if (oldDataHandler != null) {
+                try {
+                    DataConvert.copyConvert(oldDataHandler, dataHandler);
+                    oldDataHandler.exit();
+
+                    if (oldClaimedFile.exists()) {
+                        Files.move(
+                                oldClaimedFile.toPath(),
+                                new File(dataFolder, "/OLD_claimedChunks.json").toPath());
+                    }
+                    if (oldPlayerFile.exists()) {
+                        Files.move(
+                                oldPlayerFile.toPath(),
+                                new File(dataFolder, "/OLD_playerData.json").toPath());
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(
+                            "Failed to initialize previous data handler to convert old data!", e);
+                }
+            }
         }
 
         Utils.debug("Using data handler \"%s\"", dataHandler.getClass().getName());
@@ -516,6 +522,15 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         Utils.log("Economy not enabled.");
     }
 
+    @SuppressWarnings("unused")
+    private JsonDataHandler createJsonDataHandler() {
+        // Create the basic JSON data handler
+        return new JsonDataHandler(
+                this,
+                new File(getDataFolder(), "/data/claimedChunks.json"),
+                new File(getDataFolder(), "/data/playerData.json"));
+    }
+
     private void handleAutoUnclaim() {
         int length = config.getAutomaticUnclaimSeconds();
         // Less than 1 will disable the check
@@ -531,13 +546,13 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         for (SimplePlayerData player : playerHandler.getJoinedPlayers()) {
             // If the player has joined since time was recorded (that's 1s)
-            boolean playerJoinedSinceTimeRecordUpdate = player.lastOnlineTime() > 1000;
+            boolean playerJoinedSinceTimeRecordUpdate = player.lastOnlineTime > 1000;
             // If the player hasn't been online recently enough
-            boolean playerBeenOfflineTooLong = player.lastOnlineTime() < (time - (1000L * length));
+            boolean playerBeenOfflineTooLong = player.lastOnlineTime < (time - (1000L * length));
 
             if (playerJoinedSinceTimeRecordUpdate && playerBeenOfflineTooLong) {
                 // Get a list of all the player's chunks
-                ChunkPos[] claimedChunks = chunkHandler.getClaimedChunks(player.player());
+                ChunkPos[] claimedChunks = chunkHandler.getClaimedChunks(player.player);
 
                 if (claimedChunks.length > 0) {
                     // Unclaim all of the player's chunks
@@ -548,7 +563,7 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
                     Utils.log(
                             "Unclaimed all chunks of player \"%s\" (%s)",
-                            player.lastIgn(), player.player());
+                            player.lastIgn, player.player);
                 }
             }
         }
@@ -587,17 +602,13 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
         saveConfig();
         config = new ClaimChunkConfig(getConfig());
-        config.reload();
     }
 
     private void setupEvents() {
-        guiHandler = new CCGuiHandler();
-
         // Register all the event handlers
         getServer().getPluginManager().registerEvents(new PlayerConnectionHandler(this), this);
         getServer().getPluginManager().registerEvents(new PlayerMovementHandler(this), this);
         getServer().getPluginManager().registerEvents(new WorldProfileEventHandler(this), this);
-        getServer().getPluginManager().registerEvents(guiHandler, this);
     }
 
     private void setupNewCommands() {
@@ -607,7 +618,6 @@ public class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         // Create and register the `/chunk` command with Bukkit
         mainCommand = new CCBukkitCommand(claimChunkCommandName, claimChunkCommandAliases, this);
-        mainCommand.registerCommand();
 
         // An archaic class controlling a shit-ton of shit. Needs to be cleaned up during the API
         // change :/

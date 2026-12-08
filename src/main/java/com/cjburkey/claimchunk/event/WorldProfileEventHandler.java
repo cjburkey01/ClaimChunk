@@ -8,9 +8,6 @@ import com.cjburkey.claimchunk.config.*;
 import com.cjburkey.claimchunk.config.access.BlockAccess;
 import com.cjburkey.claimchunk.config.access.EntityAccess;
 import com.cjburkey.claimchunk.config.spread.SpreadProfile;
-import com.cjburkey.claimchunk.flag.CCFlags;
-import com.cjburkey.claimchunk.flag.CCPermFlags;
-import com.cjburkey.claimchunk.flag.FlagHandler;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 
 import org.bukkit.*;
@@ -38,112 +35,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.regex.Pattern;
 
-@SuppressWarnings("unused")
-public class WorldProfileEventHandler implements Listener {
-
-    private final ClaimChunk claimChunk;
-
-    public WorldProfileEventHandler(ClaimChunk claimChunk) {
-        this.claimChunk = claimChunk;
-    }
-
-    private void fmtAndSendErrToPly(@NotNull Player player, @Nullable String flagName) {}
-
-    private void handleCancelEntity(
-            @NotNull Consumer<Boolean> setCancelled,
-            @NotNull ChunkPos chunkPos,
-            @Nullable Player accessor,
-            @NotNull EntityType entity,
-            @NotNull EntityAccess.EntityAccessType entityAccessType,
-            @NotNull CCFlags.EntityFlagType interactionType,
-            @NotNull Function<EntityAccess, Boolean> allowEntityAccess) {
-        var worldProfile = claimChunk.getProfileHandler().getProfile(chunkPos.world());
-        if (!worldProfile.enabled) {
-            // Don't handle anything in this world
-            return;
-        }
-
-        UUID accessorUuid = accessor == null ? null : accessor.getUniqueId();
-        UUID chunkOwner = claimChunk.getChunkHandler().getOwner(chunkPos);
-        if (chunkOwner != null) {
-            // Make sure chunks should be protected when the player is online/offline
-            if (!shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), worldProfile)) {
-                // Unprotected
-                return;
-            }
-
-            // Check if the player has enabled/disabled this event with flags
-            FlagHandler.FlagProtectInfo protection =
-                    claimChunk
-                            .getFlagHandler()
-                            .queryEntityProtection(
-                                    chunkOwner, accessorUuid, chunkPos, entity, interactionType);
-            if (protection.result().doesProtect(false)) {
-                setCancelled.accept(true);
-                if (accessor != null) {
-                    fmtAndSendErrToPly(accessor, protection.flagName().orElse(null));
-                }
-                return;
-            }
-        }
-
-        // Fallback to the world profile protection
-        var entityAccess =
-                worldProfile.getEntityAccess(chunkOwner != null, chunkPos.world(), entity);
-        if (!allowEntityAccess.apply(entityAccess)) {
-            setCancelled.accept(true);
-            if (accessor != null) {
-                fmtAndSendErrToPly(accessor, null);
-            }
-        }
-    }
-
-    private void shouldCancelBlock(
-            @NotNull Consumer<Boolean> setCancelled,
-            @NotNull ChunkPos chunkPos,
-            @Nullable Player accessor,
-            @NotNull Material block,
-            @NotNull BlockAccess.BlockAccessType blockAccessType,
-            @NotNull CCFlags.BlockFlagType interactionType,
-            @NotNull Function<BlockAccess, Boolean> allowBlockAccess) {
-        var worldProfile = claimChunk.getProfileHandler().getProfile(chunkPos.world());
-
-        UUID accessorUuid = accessor == null ? null : accessor.getUniqueId();
-        UUID chunkOwner = claimChunk.getChunkHandler().getOwner(chunkPos);
-        if (chunkOwner != null) {
-            // Make sure chunks should be protected when the player is online/offline
-            if (!shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), worldProfile)) {
-                return;
-            }
-
-            // Check if the player has enabled/disabled this event with flags
-            FlagHandler.FlagProtectInfo protection =
-                    claimChunk
-                            .getFlagHandler()
-                            .queryBlockProtection(
-                                    chunkOwner, accessorUuid, chunkPos, block, interactionType);
-            if (protection.result().doesProtect(false)) {
-                setCancelled.accept(true);
-                if (accessor != null) {
-                    fmtAndSendErrToPly(accessor, protection.flagName().orElse(null));
-                }
-                return;
-            }
-        }
-
-        // Fallback to the world profile protection
-        var blockAccess = worldProfile.getBlockAccess(chunkOwner != null, chunkPos.world(), block);
-        if (!allowBlockAccess.apply(blockAccess)) {
-            setCancelled.accept(true);
-            if (accessor != null) {
-                fmtAndSendErrToPly(accessor, null);
-            }
-        }
-    }
+@SuppressWarnings({"unused"})
+public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listener {
 
     // -- EVENTS -- //
 
@@ -156,8 +51,7 @@ public class WorldProfileEventHandler implements Listener {
                     () -> event.setCancelled(true),
                     event.getPlayer(),
                     event.getRightClicked(),
-                    EntityAccess.EntityAccessType.INTERACT,
-                    CCFlags.EntityFlagType.INTERACT);
+                    EntityAccess.EntityAccessType.INTERACT);
         }
     }
 
@@ -176,27 +70,7 @@ public class WorldProfileEventHandler implements Listener {
                         () -> event.setCancelled(true),
                         player,
                         event.getEntity(),
-                        EntityAccess.EntityAccessType.DAMAGE,
-                        CCFlags.EntityFlagType.DAMAGE);
-            }
-        }
-    }
-
-    /** Event handler for when the player uses their fishing rod. */
-    @EventHandler
-    public void onPlayerFish(PlayerFishEvent event) {
-        if (event != null
-                && !event.isCancelled()
-                && event.getState() == PlayerFishEvent.State.CAUGHT_ENTITY) {
-            Entity caught = event.getCaught();
-            if (caught != null) {
-                // Check if the line has hit an entity, and check the perms.
-                onEntityEvent(
-                        () -> event.setCancelled(true),
-                        event.getPlayer(),
-                        caught,
-                        EntityAccess.EntityAccessType.DAMAGE,
-                        CCFlags.EntityFlagType.DAMAGE);
+                        EntityAccess.EntityAccessType.DAMAGE);
             }
         }
     }
@@ -224,8 +98,7 @@ public class WorldProfileEventHandler implements Listener {
                         () -> event.setCancelled(true),
                         player,
                         event.getVehicle(),
-                        EntityAccess.EntityAccessType.INTERACT,
-                        CCFlags.EntityFlagType.INTERACT);
+                        EntityAccess.EntityAccessType.INTERACT);
             }
         }
     }
@@ -240,18 +113,18 @@ public class WorldProfileEventHandler implements Listener {
                     event.getPlayer(),
                     event.getBlock().getType(),
                     event.getBlock(),
-                    BlockAccess.BlockAccessType.BREAK,
-                    CCFlags.BlockFlagType.BREAK);
+                    BlockAccess.BlockAccessType.BREAK);
         }
     }
 
-    /** Event handler for when a block is changed by a wither boss explosion. */
+    /** Event handler for when a block is changed by either wither boss/skull explosion or a wind charge. */
     @EventHandler
     public void onBlockExplode(EntityChangeBlockEvent event) {
         if (event != null
                 && !event.isCancelled()
                 && (event.getEntityType() == EntityType.WITHER
-                        || event.getEntityType() == EntityType.WITHER_SKULL)) {
+                        || event.getEntityType() == EntityType.WITHER_SKULL
+                        || event.getEntityType() == EntityType.WIND_CHARGE)) {
             onExplosionForBlockEvent(() -> event.setCancelled(true), event.getBlock());
         }
     }
@@ -273,8 +146,7 @@ public class WorldProfileEventHandler implements Listener {
                 event.getPlayer(),
                 event.getBlock().getType(),
                 event.getBlock(),
-                BlockAccess.BlockAccessType.PLACE,
-                CCFlags.BlockFlagType.PLACE);
+                BlockAccess.BlockAccessType.PLACE);
     }
 
     /** Event handler for when a player right-clicks on a block. */
@@ -294,14 +166,12 @@ public class WorldProfileEventHandler implements Listener {
                     event.getPlayer(),
                     event.getClickedBlock().getType(),
                     event.getClickedBlock(),
-                    BlockAccess.BlockAccessType.INTERACT,
-                    CCFlags.BlockFlagType.INTERACT);
+                    BlockAccess.BlockAccessType.INTERACT);
         }
     }
 
     /** Event handler for when a player launches a projectile (but only check for ender pearls) */
     @EventHandler
-    @Deprecated
     public void onPearlLaunch(ProjectileLaunchEvent event) {
         // Make sure this is an ender pearl
         var entity = event.getEntity();
@@ -321,11 +191,8 @@ public class WorldProfileEventHandler implements Listener {
         // Get the profile for this world
         var profile = claimChunk.getProfileHandler().getProfile(entity.getWorld().getName());
 
-        CCPermFlags permFlags = claimChunk.getPermFlags();
-        FlagHandler flagHandler = claimChunk.getFlagHandler();
-
         // check if the world profile is enabled
-        if (profile.enabled && (profile.preventPearlFromClaims || permFlags.pearlFlag != null)) {
+        if (profile.enabled && profile.preventPearlFromClaims) {
             final UUID ply = player.getUniqueId();
             // check if the player has AdminOverride
             // do an early return
@@ -334,30 +201,28 @@ public class WorldProfileEventHandler implements Listener {
             final Chunk chunk = entity.getLocation().getChunk();
             // If the chunk is unowned, allow the event to pass
             final UUID chunkOwner = claimChunk.getChunkHandler().getOwner(chunk);
+            if (chunkOwner == null) {
+                return;
+            }
+
             // If the launcher is the owner or has access to this chunk, allow the event to pass
-            if (chunkOwner == null || chunkOwner.equals(ply)) {
+            final boolean isOwner = chunkOwner.equals(ply);
+            if (isOwner
+                    || claimChunk
+                            .getPlayerHandler()
+                            .hasPermission("interactEntities", new ChunkPos(chunk), ply)) {
                 return;
             }
 
             // Otherwise, if the owner's chunks aren't susceptible to damage, don't allow players to
             // bypass this.
-            if (!shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile)) {
-                return;
+            if (shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile)) {
+                // Cancel event
+                event.setCancelled(true);
+
+                // Send cancellation message
+                V2JsonMessages.sendAccessDeniedPearlMessage(player, claimChunk, chunkOwner);
             }
-
-            final ChunkPos chunkPos = new ChunkPos(chunk);
-            if (!flagHandler
-                    .queryProtectionSimple(chunkOwner, ply, chunkPos, permFlags.pearlFlag)
-                    .result()
-                    .doesProtect(false)) {
-                return;
-            }
-
-            // Cancel event
-            event.setCancelled(true);
-
-            // Send cancellation message
-            V2JsonMessages.sendAccessDeniedPearlMessage(player, claimChunk, chunkOwner);
         }
     }
 
@@ -384,8 +249,7 @@ public class WorldProfileEventHandler implements Listener {
                         () -> event.setCancelled(true),
                         player,
                         event.getEntity(),
-                        EntityAccess.EntityAccessType.DAMAGE,
-                        CCFlags.EntityFlagType.DAMAGE);
+                        EntityAccess.EntityAccessType.DAMAGE);
             }
         }
     }
@@ -400,8 +264,7 @@ public class WorldProfileEventHandler implements Listener {
                     () -> event.setCancelled(true),
                     event.getPlayer(),
                     event.getEntity(),
-                    EntityAccess.EntityAccessType.INTERACT,
-                    CCFlags.EntityFlagType.INTERACT);
+                    EntityAccess.EntityAccessType.INTERACT);
         }
     }
 
@@ -418,8 +281,7 @@ public class WorldProfileEventHandler implements Listener {
                 event.getPlayer(),
                 event.getBlock().getType(),
                 event.getBlock(),
-                BlockAccess.BlockAccessType.BREAK,
-                CCFlags.BlockFlagType.BREAK);
+                BlockAccess.BlockAccessType.BREAK);
     }
 
     /** Event handler for when players put down a liquid with a bucket. */
@@ -439,8 +301,7 @@ public class WorldProfileEventHandler implements Listener {
                 event.getPlayer(),
                 bucketLiquid,
                 event.getBlock(),
-                BlockAccess.BlockAccessType.PLACE,
-                CCFlags.BlockFlagType.PLACE);
+                BlockAccess.BlockAccessType.PLACE);
     }
 
     /** Event handler for when players capture entities (fish and stuff) in a bucket. */
@@ -453,8 +314,7 @@ public class WorldProfileEventHandler implements Listener {
                 () -> event.setCancelled(true),
                 event.getPlayer(),
                 event.getEntity(),
-                EntityAccess.EntityAccessType.INTERACT,
-                CCFlags.EntityFlagType.INTERACT);
+                EntityAccess.EntityAccessType.INTERACT);
     }
 
     /* Leads */
@@ -469,8 +329,7 @@ public class WorldProfileEventHandler implements Listener {
                 () -> event.setCancelled(true),
                 event.getPlayer(),
                 event.getEntity(),
-                EntityAccess.EntityAccessType.INTERACT,
-                CCFlags.EntityFlagType.INTERACT);
+                EntityAccess.EntityAccessType.INTERACT);
     }
 
     /** Event handler for when players break a lead. */
@@ -483,8 +342,7 @@ public class WorldProfileEventHandler implements Listener {
                 () -> event.setCancelled(true),
                 event.getPlayer(),
                 event.getEntity(),
-                EntityAccess.EntityAccessType.INTERACT,
-                CCFlags.EntityFlagType.INTERACT);
+                EntityAccess.EntityAccessType.INTERACT);
     }
 
     // Armor Stands
@@ -499,8 +357,7 @@ public class WorldProfileEventHandler implements Listener {
                 () -> event.setCancelled(true),
                 event.getPlayer(),
                 event.getRightClicked(),
-                EntityAccess.EntityAccessType.INTERACT,
-                CCFlags.EntityFlagType.INTERACT);
+                EntityAccess.EntityAccessType.INTERACT);
     }
 
     // Explosion protection for entities
@@ -535,6 +392,7 @@ public class WorldProfileEventHandler implements Listener {
     /* Explosion protection for blocks from block and entity explosions */
 
     /** Event handler for when a block explodes. */
+    @SuppressWarnings("unused")
     @EventHandler
     public void onBlockExplode(BlockExplodeEvent event) {
         if (event != null && !event.isCancelled()) {
@@ -543,6 +401,7 @@ public class WorldProfileEventHandler implements Listener {
     }
 
     /** Event handler for when an entity explodes. */
+    @SuppressWarnings("unused")
     @EventHandler
     public void onEntityExplode(EntityExplodeEvent event) {
         if (event != null && !event.isCancelled()) {
@@ -551,6 +410,7 @@ public class WorldProfileEventHandler implements Listener {
     }
 
     /** Event handler for when a block spreads, like fire. */
+    @SuppressWarnings("unused")
     @EventHandler
     public void onFireSpread(BlockSpreadEvent event) {
         if (event != null && !event.isCancelled() && event.getSource().getType() == Material.FIRE) {
@@ -565,6 +425,7 @@ public class WorldProfileEventHandler implements Listener {
     /**
      * Event handler for when a liquid spreads, like water or lava, or when a dragon egg teleports.
      */
+    @SuppressWarnings("unused")
     @EventHandler
     public void onLiquidAndDragonEggSpread(BlockFromToEvent event) {
         if (event != null && !event.isCancelled()) {
@@ -616,6 +477,7 @@ public class WorldProfileEventHandler implements Listener {
 
     /* Piston protections */
 
+    @SuppressWarnings("unused")
     @EventHandler
     public void onPistonExtend(BlockPistonExtendEvent event) {
         if (event != null && !event.isCancelled()) {
@@ -627,6 +489,7 @@ public class WorldProfileEventHandler implements Listener {
         }
     }
 
+    @SuppressWarnings("unused")
     @EventHandler
     public void onPistonRetract(BlockPistonRetractEvent event) {
         if (event != null && !event.isCancelled()) {
@@ -683,22 +546,20 @@ public class WorldProfileEventHandler implements Listener {
 
         // Decide which blocks to remove from the change list
         event.getBlocks().stream()
-                .filter(
-                        blockState -> {
-                            ChunkPos p = new ChunkPos(blockState.getChunk());
-                            return claimed.computeIfAbsent(
-                                    p,
-                                    pos ->
-                                            // This method returns `true` if the method should
-                                            // be cancelled
-                                            onBlockEvent(
-                                                    player,
-                                                    blockState.getType(),
-                                                    blockState.getBlock(),
-                                                    BlockAccess.BlockAccessType.PLACE,
-                                                    CCFlags.BlockFlagType.PLACE,
-                                                    false));
-                        })
+                .filter(blockState -> {
+                    ChunkPos p = new ChunkPos(blockState.getChunk());
+                    return claimed.computeIfAbsent(
+                            p,
+                            pos ->
+                                    // This method returns `true` if the method should
+                                    // be cancelled
+                                    onBlockEvent(
+                                            player,
+                                            blockState.getType(),
+                                            blockState.getBlock(),
+                                            BlockAccess.BlockAccessType.PLACE,
+                                            false));
+                })
                 .forEach(remove::add);
 
         // Remove all the blocks previously designated for removal
@@ -711,8 +572,7 @@ public class WorldProfileEventHandler implements Listener {
             @NotNull Runnable cancel,
             @NotNull Player player,
             @NotNull Entity entity,
-            @NotNull EntityAccess.EntityAccessType accessType,
-            @NotNull CCFlags.EntityFlagType entityAccessType) {
+            @NotNull EntityAccess.EntityAccessType accessType) {
 
         // Get the profile for this world
         ClaimChunkWorldProfile profile =
@@ -728,25 +588,23 @@ public class WorldProfileEventHandler implements Listener {
             final Chunk chunk = entity.getLocation().getChunk();
             final UUID chunkOwner = claimChunk.getChunkHandler().getOwner(chunk);
 
-            if (chunkOwner != null) {
-                if (player.getUniqueId().equals(chunkOwner)) {
-                    return;
-                }
+            final String entityClass = profile.getEntityClass(entity.getType());
+            final String permissionNeeded =
+                    entityClass != null && entityClass.equalsIgnoreCase("VEHICLES")
+                            ? "interactVehicles"
+                            : "interactEntities";
 
-                final ChunkPos chunkPos = new ChunkPos(chunk);
-                CCPermFlags permFlags = claimChunk.getPermFlags();
-                FlagHandler flagHandler = claimChunk.getFlagHandler();
-                if (!flagHandler
-                        .queryEntityProtection(
-                                chunkOwner, ply, chunkPos, entity.getType(), entityAccessType)
-                        .result()
-                        .doesProtect(false)) {
-                    return;
-                }
-            }
+            final boolean isOwner = (chunkOwner != null && chunkOwner.equals(ply));
+            final boolean isOwnerOrAccess =
+                    isOwner
+                            || (chunkOwner != null
+                                    && claimChunk
+                                            .getPlayerHandler()
+                                            .hasPermission(
+                                                    permissionNeeded, new ChunkPos(chunk), ply));
 
             // Delegate event cancellation to the world profile
-            if (!profile.canAccessEntity(chunkOwner != null, true, entity, accessType)
+            if (!profile.canAccessEntity(chunkOwner != null, isOwnerOrAccess, entity, accessType)
                     && (chunkOwner == null
                             || shouldProtectOwnerChunks(
                                     chunkOwner, claimChunk.getServer(), profile))) {
@@ -789,21 +647,21 @@ public class WorldProfileEventHandler implements Listener {
                         // other than the owner for the chunk in which they're building, or this
                         // person has access to build in that chunk
                         final boolean isOwner = (chunkOwner != null && chunkOwner.equals(ply));
-                        // TODO:
-                        final boolean isOwnerOrAccess = false /*isOwner
+                        final boolean isOwnerOrAccess =
+                                isOwner
                                         || (chunkOwner != null
                                                 && claimChunk
                                                         .getPlayerHandler()
                                                         .hasPermission(
                                                                 "place",
                                                                 new ChunkPos(neighbor.getChunk()),
-                                                                ply))*/;
+                                                                ply));
                         if (neighbor.getType() == block.getType()
                                 && neighborOwner != null
                                 && neighborOwner != chunkOwner
-                                && !isOwner
+                                && !isOwnerOrAccess
                                 && shouldProtectOwnerChunks(
-                                        neighborOwner, claimChunk.getServer(), profile)) {
+                                        chunkOwner, claimChunk.getServer(), profile)) {
 
                             // cancel event
                             cancel.run();
@@ -819,8 +677,7 @@ public class WorldProfileEventHandler implements Listener {
                                             claimChunk
                                                     .getMessages()
                                                     .chunkCancelAdjacentPlace
-                                                    .replaceAll(
-                                                            Pattern.quote("%%PLAYER%%"), ownerName),
+                                                    .replaceAll("%%PLAYER%%", ownerName),
                                             "%%BLOCK%%",
                                             "block."
                                                     + block.getType().getKey().getNamespace()
@@ -841,9 +698,8 @@ public class WorldProfileEventHandler implements Listener {
             @NotNull Player player,
             @NotNull Material blockType,
             @NotNull Block block,
-            @NotNull BlockAccess.BlockAccessType accessType,
-            @NotNull CCFlags.BlockFlagType blockAccessType) {
-        if (onBlockEvent(player, blockType, block, accessType, blockAccessType, true)) {
+            @NotNull BlockAccess.BlockAccessType accessType) {
+        if (onBlockEvent(player, blockType, block, accessType, true)) {
             cancel.run();
         }
     }
@@ -854,7 +710,6 @@ public class WorldProfileEventHandler implements Listener {
             @NotNull Material blockType,
             @NotNull Block block,
             @NotNull BlockAccess.BlockAccessType accessType,
-            @NotNull CCFlags.BlockFlagType blockAccessType,
             boolean message) {
         // Get the profile for this world
         ClaimChunkWorldProfile profile =
@@ -870,24 +725,7 @@ public class WorldProfileEventHandler implements Listener {
             final Chunk chunk = block.getChunk();
             final UUID chunkOwner = claimChunk.getChunkHandler().getOwner(chunk);
 
-            if (chunkOwner != null) {
-                if (player.getUniqueId().equals(chunkOwner)) {
-                    return false;
-                }
-
-                final ChunkPos chunkPos = new ChunkPos(chunk);
-                CCPermFlags permFlags = claimChunk.getPermFlags();
-                FlagHandler flagHandler = claimChunk.getFlagHandler();
-                if (!flagHandler
-                        .queryBlockProtection(chunkOwner, ply, chunkPos, blockType, blockAccessType)
-                        .result()
-                        .doesProtect(false)) {
-                    return false;
-                }
-            }
-
-            // TODO:
-            /*String permissionNeeded = "";
+            String permissionNeeded = "";
             String blockClass = profile.getBlockClass(blockType);
             if (blockClass == null) blockClass = "";
             switch (accessType) {
@@ -909,15 +747,16 @@ public class WorldProfileEventHandler implements Listener {
                                     && claimChunk
                                             .getPlayerHandler()
                                             .hasPermission(
-                                                    permissionNeeded, new ChunkPos(chunk), ply));*/
+                                                    permissionNeeded, new ChunkPos(chunk), ply));
 
             // Delegate event cancellation to the world profile
-            if ((chunkOwner == null
+            if (profile.enabled
+                    && (chunkOwner == null
                             || shouldProtectOwnerChunks(
                                     chunkOwner, claimChunk.getServer(), profile))
                     && !profile.canAccessBlock(
                             chunkOwner != null,
-                            false /*isOwnerOrAccess*/,
+                            isOwnerOrAccess,
                             block.getWorld(),
                             blockType,
                             accessType)) {
@@ -944,24 +783,13 @@ public class WorldProfileEventHandler implements Listener {
         ClaimChunkWorldProfile profile = claimChunk.getProfileHandler().getProfile(worldName);
 
         UUID chunkOwner = claimChunk.getChunkHandler().getOwner(entity.getLocation().getChunk());
-        final ChunkPos chunkPos = new ChunkPos(entity.getLocation().getChunk());
-        CCPermFlags permFlags = claimChunk.getPermFlags();
-        FlagHandler flagHandler = claimChunk.getFlagHandler();
 
         // Delegate event cancellation to the world profile
         if (profile.enabled
-                // TODO: WORLD PROFILE REWRITE
-                && chunkOwner != null
-                && shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile)
-                && flagHandler
-                        .queryEntityProtection(
-                                chunkOwner,
-                                null,
-                                chunkPos,
-                                entity.getType(),
-                                CCFlags.EntityFlagType.EXPLODE)
-                        .result()
-                        .doesProtect()) {
+                && (chunkOwner == null
+                        || shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile))
+                && !profile.getEntityAccess(chunkOwner != null, worldName, entity.getType())
+                        .allowExplosion) {
             cancel.run();
         }
     }
@@ -974,23 +802,13 @@ public class WorldProfileEventHandler implements Listener {
         ClaimChunkWorldProfile profile = claimChunk.getProfileHandler().getProfile(worldName);
 
         UUID chunkOwner = claimChunk.getChunkHandler().getOwner(block.getChunk());
-        final ChunkPos chunkPos = new ChunkPos(block.getChunk());
-        CCPermFlags permFlags = claimChunk.getPermFlags();
-        FlagHandler flagHandler = claimChunk.getFlagHandler();
 
         // Delegate event cancellation to the world profile
         if (profile.enabled
-                && chunkOwner != null
-                && shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile)
-                && flagHandler
-                        .queryBlockProtection(
-                                chunkOwner,
-                                null,
-                                chunkPos,
-                                block.getType(),
-                                CCFlags.BlockFlagType.EXPLODE)
-                        .result()
-                        .doesProtect()) {
+                && (chunkOwner == null
+                        || shouldProtectOwnerChunks(chunkOwner, claimChunk.getServer(), profile))
+                && !profile.getBlockAccess(chunkOwner != null, worldName, block.getType())
+                        .allowExplosion) {
             cancel.run();
         }
     }
@@ -1007,33 +825,31 @@ public class WorldProfileEventHandler implements Listener {
             // Get chunk handler
             final ChunkHandler chunkHandler = claimChunk.getChunkHandler();
 
+            // Cache chunks to avoid so many look-ups through the chunk handler. The value is a
+            // boolean representing whether to cancel the event. `true` means the event will be
+            // cancelled.
+            final HashMap<Chunk, Boolean> cancelChunks = new HashMap<>();
             final ArrayList<Block> blocksCopy = new ArrayList<>(blockList);
-
-            CCPermFlags permFlags = claimChunk.getPermFlags();
-            FlagHandler flagHandler = claimChunk.getFlagHandler();
 
             // Loop through all of the blocks
             for (Block block : blocksCopy) {
                 // Get the chunk this block is in
-                final ChunkPos chunkPos = new ChunkPos(block.getChunk());
-                UUID owner = chunkHandler.getOwner(chunkPos);
-
-                // TODO: THIS
-                if (owner == null) {
-                    continue;
-                }
+                final Chunk chunk = block.getChunk();
 
                 // Check if this type of block should be protected
-                if (shouldProtectOwnerChunks(owner, claimChunk.getServer(), worldProfile)
-                        && flagHandler
-                                .queryBlockProtection(
-                                        owner,
-                                        null,
-                                        chunkPos,
-                                        block.getType(),
-                                        CCFlags.BlockFlagType.EXPLODE)
-                                .result()
-                                .doesProtect()) {
+                if (cancelChunks.computeIfAbsent(
+                        chunk,
+                        c -> {
+                            // Google format why
+                            UUID owner = chunkHandler.getOwner(c);
+                            return (owner == null
+                                            || shouldProtectOwnerChunks(
+                                                    owner, claimChunk.getServer(), worldProfile))
+                                    && !worldProfile.getBlockAccess(
+                                                    owner != null, worldName, block.getType())
+                                            .allowExplosion;
+                        })) {
+
                     // Try to remove the block from the explosion list
                     if (!blockList.remove(block)) {
                         Utils.err(
@@ -1118,7 +934,7 @@ public class WorldProfileEventHandler implements Listener {
             // chunks
             for (Block block : allBlocks) {
                 targetChunksOwners.computeIfAbsent(
-                        block.getChunk(), (chunk) -> claimChunk.getChunkHandler().getOwner(chunk));
+                        block.getChunk(), chunk -> claimChunk.getChunkHandler().getOwner(chunk));
             }
 
             // Check if any chunks require this protection anyway.
@@ -1163,7 +979,12 @@ public class WorldProfileEventHandler implements Listener {
                     Chunk chunk = entry.getKey();
                     UUID owner = entry.getValue();
 
-                    if (owner != null && !owner.equals(sourceChunkOwner)) {
+                    if (owner != null
+                            && !owner.equals(sourceChunkOwner)
+                            && !claimChunk
+                                    .getPlayerHandler()
+                                    .hasPermission(
+                                            "break", new ChunkPos(chunk), sourceChunkOwner)) {
                         cancel.run();
                         return;
                     }
@@ -1253,7 +1074,7 @@ public class WorldProfileEventHandler implements Listener {
     // player chunks aren't
     // protected.
     private static boolean shouldProtectOwnerChunks(
-            @NotNull UUID owner, @NotNull Server server, @NotNull ClaimChunkWorldProfile profile) {
+            UUID owner, Server server, ClaimChunkWorldProfile profile) {
         boolean ownerOnline = server.getOfflinePlayer(owner).isOnline();
         return (!ownerOnline || profile.protectOnline) && (ownerOnline || profile.protectOffline);
     }

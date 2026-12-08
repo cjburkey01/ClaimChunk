@@ -2,10 +2,9 @@ package com.cjburkey.claimchunk.player;
 
 import com.cjburkey.claimchunk.data.sqlite.SqlDataPlayer;
 
-import java.util.HashMap;
 import java.util.UUID;
 
-public class FullPlayerData {
+public class FullPlayerData implements Cloneable {
 
     public final UUID player;
     public final String lastIgn;
@@ -13,27 +12,6 @@ public class FullPlayerData {
     public long lastOnlineTime;
     public boolean alert;
     public int extraMaxClaims;
-    public final HashMap<String, Boolean> globalFlags;
-    public final HashMap<UUID, HashMap<String, Boolean>> playerFlags;
-
-    public FullPlayerData(
-            UUID player,
-            String lastIgn,
-            String chunkName,
-            long lastOnlineTime,
-            boolean alert,
-            int extraMaxClaims,
-            HashMap<String, Boolean> globalFlags,
-            HashMap<UUID, HashMap<String, Boolean>> playerFlags) {
-        this.player = player;
-        this.lastIgn = lastIgn;
-        this.chunkName = chunkName;
-        this.lastOnlineTime = lastOnlineTime;
-        this.alert = alert;
-        this.extraMaxClaims = extraMaxClaims;
-        this.globalFlags = globalFlags;
-        this.playerFlags = playerFlags;
-    }
 
     public FullPlayerData(
             UUID player,
@@ -42,15 +20,12 @@ public class FullPlayerData {
             long lastOnlineTime,
             boolean alert,
             int extraMaxClaims) {
-        this(
-                player,
-                lastIgn,
-                chunkName,
-                lastOnlineTime,
-                alert,
-                extraMaxClaims,
-                new HashMap<>(),
-                new HashMap<>());
+        this.player = player;
+        this.lastIgn = lastIgn;
+        this.chunkName = chunkName;
+        this.lastOnlineTime = lastOnlineTime;
+        this.alert = alert;
+        this.extraMaxClaims = extraMaxClaims;
     }
 
     public FullPlayerData(SqlDataPlayer player) {
@@ -63,7 +38,22 @@ public class FullPlayerData {
                 player.extraMaxClaims);
     }
 
+    private FullPlayerData(FullPlayerData clone) {
+        this(
+                clone.player,
+                clone.lastIgn,
+                clone.chunkName,
+                clone.lastOnlineTime,
+                clone.alert,
+                clone.extraMaxClaims);
+    }
+
     public SimplePlayerData toSimplePlayer() {
         return new SimplePlayerData(player, lastIgn, lastOnlineTime);
+    }
+
+    @SuppressWarnings("MethodDoesntCallSuperMethod")
+    public FullPlayerData clone() {
+        return new FullPlayerData(this);
     }
 }

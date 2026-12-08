@@ -9,9 +9,7 @@ import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
 
 import org.bukkit.ChatColor;
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -24,14 +22,13 @@ import java.util.logging.Logger;
 
 public final class Utils {
 
-    private static Logger log;
+    private static final Logger log = Logger.getLogger("Minecraft");
 
     private static ClaimChunk claimChunk;
     @Getter static boolean debugEnableOverride = false;
 
     static void init(ClaimChunk claimChunk) {
         Utils.claimChunk = claimChunk;
-        Utils.log = claimChunk.getLogger();
     }
 
     static void overrideDebugEnable() {
@@ -42,15 +39,8 @@ public final class Utils {
         debugEnableOverride = false;
     }
 
-    private static Logger getLogger() {
-        if (log == null) {
-            log = Logger.getLogger("Minecraft");
-        }
-        return log;
-    }
-
     public static void log(String msg, Object... data) {
-        getLogger().info(prepMsg(msg, data));
+        log.info(prepMsg(msg, data));
     }
 
     public static void debug(String msg, Object... data) {
@@ -58,16 +48,16 @@ public final class Utils {
                 || claimChunk != null
                         && claimChunk.getConfigHandler() != null
                         && claimChunk.getConfigHandler().getDebugSpam()) {
-            getLogger().info(prepMsg("[DEBUG] " + msg, data));
+            log.info(prepMsg("[DEBUG] " + msg, data));
         }
     }
 
     public static void err(String msg, Object... data) {
-        getLogger().severe(prepMsg(msg, data));
+        log.severe(prepMsg(msg, data));
     }
 
     public static void warn(String msg, Object... data) {
-        getLogger().warning(prepMsg(msg, data));
+        log.warning(prepMsg(msg, data));
     }
 
     public static int clamp(int val, int min, int max) {
@@ -173,7 +163,12 @@ public final class Utils {
 
     private static String prepMsg(String msg, Object... data) {
         // Prepare a safe console message
-        return color(String.format((msg == null) ? "null" : msg, data));
+        String out = (msg == null) ? "null" : msg;
+
+        // Output with the ClaimChunk prefix
+        return String.format(
+                "[%s] %s",
+                claimChunk.getDescription().getPrefix(), color(String.format(out, data)));
     }
 
     public static Map<String, Boolean> getDefaultPermissionsMap() {
@@ -201,38 +196,14 @@ public final class Utils {
         return permissionsMap;
     }
 
-    // Should prevent the old enum values from mucking everything up :)
-    public static @Nullable Material materialFromString(String input) {
-        // First, try to match based on the new enum values
-        Material matchedEnum = Material.matchMaterial(input);
-        if (matchedEnum != null) {
-            return matchedEnum;
-        }
-
-        // Otherwise, try the legacy as a fallback
-        return Material.matchMaterial(input, true);
-    }
-
-    public static @Nullable EntityType entityFromString(String input) {
-        try {
-            String mc = "minecraft:";
-            if (input.toLowerCase().startsWith(mc)) {
-                input = input.substring(mc.length());
-            }
-            return EntityType.valueOf(input.toUpperCase());
-        } catch (Exception ignored) {
-        }
-        return null;
-    }
-
     // -- JAVA UTIL -- //
 
+    // TODO: TEST????
     public static <K, V> HashMap<K, V> deepCloneMap(HashMap<K, V> map, Function<V, V> cloneFunc) {
         return map.entrySet().stream()
-                .map(
-                        entry ->
-                                new AbstractMap.SimpleEntry<>(
-                                        entry.getKey(), cloneFunc.apply(entry.getValue())))
+                .map(entry ->
+                        new AbstractMap.SimpleEntry<>(
+                                entry.getKey(), cloneFunc.apply(entry.getValue())))
                 .collect(
                         HashMap::new,
                         (m, entry) -> m.put(entry.getKey(), entry.getValue()),

@@ -26,18 +26,14 @@ public class CCBukkitCommand extends BukkitCommand {
     @Getter private final ClaimChunkBaseCommand baseCommand;
 
     private final ClaimChunk claimChunk;
-    private final String[] aliases;
 
     public CCBukkitCommand(
             @NotNull String name, @NotNull String[] aliases, @NotNull ClaimChunk claimChunk) {
         super(name);
 
-        this.aliases = aliases;
         this.baseCommand = new ClaimChunkBaseCommand(claimChunk);
         this.claimChunk = claimChunk;
-    }
 
-    public void registerCommand() {
         this.setDescription(
                 "The ClaimChunk main command. Use ''/claimchunk help'' or ''/chunk help'' for more"
                         + " information");
@@ -49,7 +45,8 @@ public class CCBukkitCommand extends BukkitCommand {
     @Override
     public @NotNull List<String> tabComplete(
             @NotNull CommandSender sender, @NotNull String alias, String[] args) {
-        return baseCommand.onTabComplete(sender, this, alias, args);
+        // Is this ok?
+        return Objects.requireNonNull(baseCommand.onTabComplete(sender, this, alias, args));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.cjburkey.claimchunk.data.sqlite;
 
-import javax.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Table;
 
 @Table(name = "chunk_data")
 public class SqlDataChunk {

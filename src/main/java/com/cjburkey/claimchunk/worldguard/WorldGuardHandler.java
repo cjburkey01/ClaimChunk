@@ -3,7 +3,8 @@ package com.cjburkey.claimchunk.worldguard;
 import static com.cjburkey.claimchunk.worldguard.WorldGuardApi.*;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.chunk.ChunkPos;
+
+import org.bukkit.Chunk;
 
 /** Safe wrapper for {@link com.cjburkey.claimchunk.worldguard.WorldGuardApi} */
 public class WorldGuardHandler {
@@ -18,7 +19,7 @@ public class WorldGuardHandler {
         return false;
     }
 
-    public static boolean isAllowedClaim(ClaimChunk claimChunk, ChunkPos chunk) {
+    public static boolean isAllowedClaim(ClaimChunk claimChunk, Chunk chunk) {
         try {
             // If the WorldGuard api never loaded, just allow the claim
             return (!loaded || _isAllowedClaim(claimChunk, chunk));

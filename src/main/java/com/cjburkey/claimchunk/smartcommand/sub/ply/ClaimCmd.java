@@ -1,10 +1,9 @@
 package com.cjburkey.claimchunk.smartcommand.sub.ply;
 
-import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
-
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.chunk.ChunkPos;
 import com.cjburkey.claimchunk.smartcommand.CCSubCommand;
+
+import de.goldmensch.commanddispatcher.Executor;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -43,9 +42,7 @@ public class ClaimCmd extends CCSubCommand {
     @Override
     public boolean onCall(@NotNull String cmdUsed, @NotNull CommandSender executor, String[] args) {
         var player = (Player) executor;
-        claimChunk
-                .getMainHandler()
-                .claimChunk(player, new ChunkPos(player.getLocation().getChunk()));
+        claimChunk.getMainHandler().claimChunk(player, player.getLocation().getChunk());
         return true;
     }
 }

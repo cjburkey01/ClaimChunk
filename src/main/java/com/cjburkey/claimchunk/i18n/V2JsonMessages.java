@@ -156,13 +156,9 @@ public final class V2JsonMessages {
     public String chunkLeaveUnknown = "&6Entering unclaimed territory";
     public String chunkLeaveSelf = "&6Exiting your territory";
 
-    // Permission flag default messages
-    public String permFlagDenyDefault =
-            "&c&e%%ACTION%%&c is disabled for &e%%TARGET%%&c in &e%%OWNER%%&c's chunk";
-
     // Protection localization
     public String chunkCancelAdjacentPlace =
-            "&cYou can't place &e%%BLOCK%%&c next to &e%%BLOCK%%&c in &e%%OWNER%%&c's chunk";
+            "&cYou can't place &e%%BLOCK%%&c next to &e%%BLOCK%%&c in %%OWNER%%&c's chunk";
     public String chunkCancelClaimedEntityInteract =
             "&cYou can't interact with &e%%ENTITY%%&c in &e%%OWNER%%&c's chunk";
     public String chunkCancelUnclaimedEntityInteract =
@@ -185,59 +181,6 @@ public final class V2JsonMessages {
             "&cYou can't place &e%%BLOCK%%&c in unclaimed chunks";
     public String chunkCancelPearlLaunch = "&cYou can't use ender pearls in &e%%OWNER%%&c's chunk";
 
-    // GUI localization
-    // General
-    public String guiChunkPos = "&fIn &e%%WORLD%%&f at (&e%%X%%&f, &e%%Z%%&f)";
-    public String guiChunkOwner = "&fOwner: %%NAME%%";
-    public String guiNotClaimed = "&fNot claimed";
-    public String guiClickToClaim = "&2Left click to claim!";
-    public String guiClickToUnclaim = "&4Right click to unclaim";
-    public String guiMenuBackButtonName = "&r&3&lBack";
-    public String guiMenuBackButtonDesc = "&r&fReturn to the main menu";
-    // Main menu
-    public String guiMainMenuTitle = "ClaimChunk Main GUI";
-    public String guiMainMenuCurrentChunkItemName = "&r&3&lCurrent Chunk";
-    public String guiMainMenuMapItemName = "&r&3&lChunk Map";
-    public String guiMainMenuMapItemDesc = "&r&fClick to view the in-game map";
-    public String guiMainMenuPermFlagsItemName = "&r&3&lPermission Flags";
-    public String guiMainMenuPermFlagsDescription =
-            """
-            &r&fClick to manage other players'
-            &r&fpermissions in your chunk(s)
-            """;
-    // Map menu
-    public String guiMapMenuTitle = "ClaimChunk Map";
-    public String guiMapMenuInsideThisChunk = "&r&fYou are standing inside this chunk";
-    // Permission type selection menu
-    public String guiPermSelectMenuTitle = "Chunk Permissions Selection";
-    public String guiPermSelectMenuThisChunkName = "&r&3&lPlayers in This Chunk";
-    public String guiPermSelectMenuThisChunkDesc =
-            """
-            &r&fModify permissions that other
-            &r&fplayers have in this chunk
-            """;
-    public String guiPermSelectMenuAllChunksName = "&r&3&lPlayers in All Chunks";
-    public String guiPermSelectMenuAllChunksDesc =
-            """
-            &r&fModify permissions that other
-            &r&fplayers have in all chunks
-            &r&facross all dimensions
-            """;
-    // TODO: SPECIFIC PLAYER PERM ITEMS
-    // Modify permissions screen
-    public String guiPermModifyAllMenuTitle = "Modify All Chunks";
-    public String guiPermModifyThisMenuTitle = "Modify This Chunk";
-    public String guiPermModifyBackButtonDesc =
-            """
-            &r&fReturn to the permission type
-            &r&fselection screen
-            """;
-    public String guiPermModifyPermDesc =
-            """
-            &r&eLeft click&f to &aAllow
-            &r&eRight click&f to &cDeny
-            """;
-
     // AdminOverride localization
     public String adminOverrideEnable = "&eYou now have protection bypass";
     public String adminOverrideDisable = "&eYou no longer have protection bypass";
@@ -252,30 +195,6 @@ public final class V2JsonMessages {
     public String cmdRevokeAccess =
             "Revoke all permissions for [player] in either the current chunk,"
                     + " or across your claimed territory";
-
-    // New flag commands
-    public String cmdPermFlagGlobalSet = "Set the default protection flags in your claims";
-    public String cmdPermFlagPlySet =
-            "Set the default protection flags for a certain player in your claims";
-    public String cmdPermFlagPlyChunkSet =
-            "Set protection flags for a certain player in the chunk you're standing in";
-    public String cmdPermFlagChunkSet =
-            "Set the default protection flags for the you're standing in";
-    public String cmdPermFlagGlobalClear = "Clear certain default protection flags in your claims";
-    public String cmdPermFlagPlyClear =
-            "Clear certain default protection flags for a certain player in your claims";
-    public String cmdPermFlagPlyChunkClear =
-            "Clear certain flags for a certain player in the chunk you're standing in";
-    public String cmdPermFlagChunkClear =
-            "Clear certain default protection flags for the you're standing in";
-    public String cmdPermFlagGlobalList = "List enabled/disabled default flags in your claims";
-    public String cmdPermFlagPlyList =
-            "List enabled/disabled default flags for a player in your claims";
-    public String cmdPermFlagPlyChunkList =
-            "List enabled/disabled flags for a player in the chunk you're standing in";
-    public String cmdPermFlagChunkList =
-            "List enabled/disabled default flags for players in the chunk you're standing in";
-
     public String cmdAdminUnclaim =
             "Unclaim the chunk you're standing in whether or not you are the owner";
     public String cmdAlert =
@@ -284,7 +203,6 @@ public final class V2JsonMessages {
     public String cmdClaim = "Claim the chunk you're standing in";
     public String cmdHelp = "Display ClaimChunk help (for [command], if supplied)";
     public String cmdInfo = "Display information about the current chunk";
-    public String cmdGui = "Open the ClaimChunk GUI";
     public String cmdList = "Display a paginated list of all your claims in the world";
     public String cmdName = "Change the name that appears when someone enters your land";
     public String cmdReload = "Reload the config for ClaimChunk";
@@ -334,6 +252,7 @@ public final class V2JsonMessages {
     // Argument types
     public String argTypeBoolTrue = "true";
     public String argTypeBoolFalse = "false";
+    public String argTypePlayer = "Player";
 
     // PlaceholderAPI
     public String placeholderApiUnclaimedChunkOwner = "nobody";
@@ -464,7 +383,7 @@ public final class V2JsonMessages {
         String firstPart = input.substring(0, input.indexOf(search));
 
         BaseComponent a = Utils.toComponent(sender, firstPart);
-        BaseComponent endA = a.getExtra().isEmpty() ? a : a.getExtra().getLast();
+        BaseComponent endA = a.getExtra().isEmpty() ? a : a.getExtra().get(a.getExtra().size() - 1);
         BaseComponent translated = new TranslatableComponent(localized);
         BaseComponent b =
                 Utils.toComponent(sender, input.substring(firstPart.length() + search.length()));
@@ -493,7 +412,6 @@ public final class V2JsonMessages {
                 Utils.err("Failed to load messages.json file!");
                 Utils.err("This is probably a problem!!");
                 Utils.err("Here's the error report:");
-                //noinspection CallToPrintStackTrace
                 e.printStackTrace();
 
                 // Don't overwrite users' files if they don't parse correctly, that's mean.

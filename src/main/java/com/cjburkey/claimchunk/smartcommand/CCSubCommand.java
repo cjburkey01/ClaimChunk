@@ -1,10 +1,10 @@
 package com.cjburkey.claimchunk.smartcommand;
 
-import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
-import claimchunk.dependency.de.goldmensch.commanddispatcher.subcommand.SmartSubCommand;
-
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
+
+import de.goldmensch.commanddispatcher.Executor;
+import de.goldmensch.commanddispatcher.subcommand.SmartSubCommand;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -28,11 +28,11 @@ public abstract class CCSubCommand extends SmartSubCommand implements TabComplet
     // allow multiple permissions here too
     public CCSubCommand(
             @NotNull ClaimChunk claimChunk,
-            @NotNull Executor executor,
+            @NotNull Executor executorLevel,
             boolean isDefault,
             String... permissionChildren) {
         super(
-                executor,
+                executorLevel,
                 (claimChunk.getConfigHandler().getDisablePermissions() && isDefault)
                         ? new String[0]
                         : Arrays.stream(permissionChildren)
@@ -86,7 +86,7 @@ public abstract class CCSubCommand extends SmartSubCommand implements TabComplet
      *     /claimchunk}).
      * @param executor The subcommand executor.
      * @param args The raw string arguments passed by the executor.
-     * @return Whether this subcommand was provided correctly. Return FALSE to display usage!
+     * @return Whether this subcommand's usage should be displayed.
      */
     public abstract boolean onCall(
             @NotNull String cmdUsed, @NotNull CommandSender executor, @NotNull String[] args);

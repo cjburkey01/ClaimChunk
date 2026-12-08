@@ -1,11 +1,11 @@
 package com.cjburkey.claimchunk.data.newdata;
 
+import com.cjburkey.claimchunk.chunk.ChunkPlayerPermissions;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
 import com.cjburkey.claimchunk.chunk.DataChunk;
 import com.cjburkey.claimchunk.player.FullPlayerData;
 import com.cjburkey.claimchunk.player.SimplePlayerData;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -119,6 +119,33 @@ public interface IClaimChunkDataHandler {
      * @since 0.0.13
      */
     DataChunk[] getClaimedChunks();
+
+    /**
+     * Toggles whether TNT can explode in the given chunk.
+     *
+     * @param ignoredPos The position of the chunk
+     * @return Whether TNT is now enabled in the provided chunk
+     * @since 0.0.16
+     * @deprecated Unused.
+     */
+    @Deprecated
+    default boolean toggleTnt(ChunkPos ignoredPos) {
+        return false;
+    }
+
+    /**
+     * Retrieves whether TNT can explode in the given chunk (regardless of whether TNT is disabled
+     * in the config).
+     *
+     * @param ignoredPos The position of the chunk
+     * @return Whether TNT is enabled in the provided chunk
+     * @since 0.0.16
+     * @deprecated Unused.
+     */
+    @Deprecated
+    default boolean isTntEnabled(ChunkPos ignoredPos) {
+        return false;
+    }
 
     // -- PLAYERS -- //
 
@@ -312,48 +339,31 @@ public interface IClaimChunkDataHandler {
     // -- ACCESS -- //
 
     /**
-     * Enable the given permission flag(s) for the provided player
+     * Gives the provided accessor access (with specific permissions) to the given chunk
      *
-     * @param owner Owner of the chunks granting access. Cannot be null.
-     * @param accessor Other player having access granted to them, or null to apply defaults for all
-     *     players.
-     * @param chunk The chunk to grant access to, or null to apply as defaults for all chunks.
-     * @param flags Mapping of flags to their allow/deny boolean value. Must not be null.
-     * @since 0.0.26
+     * @param chunk ChunkPos object representing the position of the chunk
+     * @param accessor The UUID of the player to be given access to the chunk
+     * @param permissions The permissions to be granted to the accessor
+     * @since 0.0.24
      */
-    void setPermissionFlags(
-            @NotNull UUID owner,
-            @Nullable UUID accessor,
-            @Nullable ChunkPos chunk,
-            @NotNull HashMap<String, Boolean> flags);
+    void givePlayerAccess(ChunkPos chunk, UUID accessor, ChunkPlayerPermissions permissions);
 
     /**
-     * Unset the provided permissions to defer to defaults
+     * Revokes the provided accessor's access to the given chunk
      *
-     * @param owner Owner of the chunks granting access. Cannot be null
-     * @param accessor Other player having access revoked from them. May be null to set flags for
-     *     all chunks.
-     * @param chunk Chunk to revoke access from, or null to clear the all chunk default
-     * @param flagNames The name(s) of the flag(s) to revoke. May be null to set flags for all
-     *     players.
-     * @since 0.0.26
+     * @param chunk ChunkPos object representing the position of the chunk
+     * @param accessor The UUIDs of the player whose access to the chunk should be revoked
+     * @since 0.0.24
      */
-    void clearPermissionFlags(
-            @NotNull UUID owner,
-            @Nullable UUID accessor,
-            @Nullable ChunkPos chunk,
-            @NotNull String... flagNames);
+    void takePlayerAccess(ChunkPos chunk, UUID accessor);
 
     /**
-     * TODO: JAVADOC
+     * Retrieves all players who have access to edit the given chunk and the permissions each player
+     * has.
      *
-     * @param owner
-     * @param accessor
-     * @param chunk
-     * @return
-     * @since 0.0.26
+     * @param chunk The UUID of the player
+     * @return A map of UUIDs and permissions of all players who can edit this chunk
+     * @since 0.0.24
      */
-    @NotNull
-    Map<String, Boolean> getPlyFlags(
-            @NotNull UUID owner, @Nullable UUID accessor, @Nullable ChunkPos chunk);
+    Map<UUID, ChunkPlayerPermissions> getPlayersWithAccess(ChunkPos chunk);
 }

@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data.sqlite;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.chunk.ChunkPlayerPermissions;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
 import com.cjburkey.claimchunk.chunk.DataChunk;
 import com.cjburkey.claimchunk.data.newdata.IClaimChunkDataHandler;
@@ -15,6 +15,13 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.util.*;
 import java.util.stream.Collectors;
+
+/*
+ * I've actually just decided that we're gonna do it this way:
+ * - SQLite backing database *file* similar to current MySQL integration (which will
+ *   be removed and automatically converted).
+ * - Have some intermediary layer that can Respond immediately and asynchronously update database.
+ */
 
 /**
  * The SHINY, NEW........data handler that tries to fix the data loss issues by which this project
@@ -68,20 +75,20 @@ public class SqLiteDataHandler implements IClaimChunkDataHandler {
             joinedPlayers.putIfAbsent(player.player, player);
         }
         for (DataChunk chunk : sqLiteWrapper.getAllChunks()) {
-            claimedChunks.putIfAbsent(chunk.chunk(), chunk);
+            claimedChunks.putIfAbsent(chunk.chunk, chunk);
         }
     }
 
     @Override
     public void addClaimedChunk(ChunkPos pos, UUID player) {
-        DataChunk chunk = new DataChunk(pos, player);
+        DataChunk chunk = new DataChunk(pos, player, new HashMap<>(), false);
         claimedChunks.put(pos, chunk);
         sqLiteWrapper.addClaimedChunk(chunk);
     }
 
     @Override
     public void addClaimedChunks(DataChunk[] chunks) {
-        Arrays.stream(chunks).forEach(chunk -> addClaimedChunk(chunk.chunk(), chunk.player()));
+        Arrays.stream(chunks).forEach(chunk -> addClaimedChunk(chunk.chunk, chunk.player));
     }
 
     @Override
@@ -98,7 +105,7 @@ public class SqLiteDataHandler implements IClaimChunkDataHandler {
     @Override
     public @Nullable UUID getChunkOwner(ChunkPos pos) {
         DataChunk chunk = claimedChunks.get(pos);
-        return chunk == null ? null : chunk.player();
+        return chunk == null ? null : chunk.player;
     }
 
     @Override
@@ -222,62 +229,26 @@ public class SqLiteDataHandler implements IClaimChunkDataHandler {
     }
 
     @Override
-    public void setPermissionFlags(
-            @NotNull UUID owner,
-            @Nullable UUID accessor,
-            @Nullable ChunkPos chunk,
-            @NotNull HashMap<String, Boolean> newPerms) {
-        permMap(owner, accessor, chunk).putAll(newPerms);
-        sqLiteWrapper.setPermissionFlags(owner, accessor, chunk, newPerms);
-    }
-
-    @Override
-    public void clearPermissionFlags(
-            @NotNull UUID owner,
-            @Nullable UUID accessor,
-            @Nullable ChunkPos chunk,
-            @NotNull String... flagNames) {
-        HashMap<String, Boolean> perms = permMap(owner, accessor, chunk);
-        Arrays.stream(flagNames).forEach(perms::remove);
-        sqLiteWrapper.clearPermissionFlags(owner, accessor, chunk, flagNames);
-    }
-
-    @Override
-    public @NotNull Map<String, Boolean> getPlyFlags(
-            @NotNull UUID owner, @Nullable UUID accessor, @Nullable ChunkPos chunk) {
-        return Collections.unmodifiableMap(permMap(owner, accessor, chunk));
-    }
-
-    private HashMap<String, Boolean> permMap(
-            @NotNull UUID owner, @Nullable UUID accessor, @Nullable ChunkPos chunk) {
+    public void givePlayerAccess(
+            ChunkPos chunk, UUID accessor, ChunkPlayerPermissions permissions) {
         DataChunk chunkData = claimedChunks.get(chunk);
         if (chunkData != null) {
-            if (!chunkData.player().equals(owner)) {
-                Utils.err(
-                        "Player updating permissions %s doesn't match owner of chunk %s at %s",
-                        owner, chunkData.player(), chunk);
-                return new HashMap<>();
-            }
-
-            if (accessor != null) {
-                return chunkData
-                        .specificFlags()
-                        .computeIfAbsent(accessor, ignored -> new HashMap<>());
-            } else {
-                return chunkData.defaultFlags();
-            }
-        } else {
-            FullPlayerData ownerPly = joinedPlayers.get(owner);
-            if (ownerPly == null) {
-                Utils.err("Owner player %s not found!", owner);
-                return new HashMap<>();
-            }
-
-            if (accessor != null) {
-                return ownerPly.playerFlags.computeIfAbsent(accessor, ignored -> new HashMap<>());
-            } else {
-                return ownerPly.globalFlags;
-            }
+            chunkData.playerPermissions.put(accessor, permissions);
+            sqLiteWrapper.setPlayerAccess(chunk, accessor, permissions.permissionFlags);
         }
+    }
+
+    @Override
+    public void takePlayerAccess(ChunkPos chunk, UUID accessor) {
+        DataChunk chunkData = claimedChunks.get(chunk);
+        if (chunkData != null) chunkData.playerPermissions.remove(accessor);
+        sqLiteWrapper.removePlayerAccess(chunk, accessor);
+    }
+
+    @Override
+    public Map<UUID, ChunkPlayerPermissions> getPlayersWithAccess(ChunkPos chunk) {
+        DataChunk chunkData = claimedChunks.get(chunk);
+        if (chunkData != null) return chunkData.playerPermissions;
+        return null;
     }
 }
