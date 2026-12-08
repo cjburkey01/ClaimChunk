@@ -15,7 +15,7 @@ object Consts {
 
     const val LATEST_MC_VERSION = "26.3"
     const val LIVE_VERSION = "0.0.25-FIX3"
-    const val THIS_VERSION = "0.1.0"
+    const val THIS_VERSION = "0.1.0-RC1"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
