@@ -11,7 +11,7 @@ vault-api = "1.7.1"
 worldedit-core = "7.4.2"
 worldguard-bukkit = "7.0.17"
 placeholder-api = "2.12.3"
-lwcx = "2.4.2"
+lwcx = "2.5.0"
 # Runtime
 sqlite-jdbc = "3.42.0.1"
 persistence-api = "3.2.0"
