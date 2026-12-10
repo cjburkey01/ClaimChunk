@@ -10,27 +10,32 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @since 0.0.24
  */
 public class AccessCmd extends CCSubCommand {
 
-    private static final String[] nonPlayerArguments =
+    // I feel ugly putting this here, but I'm too lazy and it'll change soon enough (tm).
+    public static final String[] accessFlags =
             new String[] {
-                "break",
-                "place",
-                "doors",
-                "redstone",
-                "interactVehicles",
-                "interactEntities",
-                "interactBlocks",
-                "useContainers",
-                "allChunks"
+                    "break",
+                    "place",
+                    "doors",
+                    "redstone",
+                    "interactVehicles",
+                    "interactEntities",
+                    "interactBlocks",
+                    "useContainers"
             };
+
+    private static final HashSet<String> nonPlayerArguments = new HashSet<>();
+    static {
+        Collections.addAll(nonPlayerArguments,
+                accessFlags);
+        nonPlayerArguments.add("allChunks");
+    }
 
     public AccessCmd(ClaimChunk claimChunk) {
         // TODO: CREATE `/chunk admin access <PLY>` to allow listing from
@@ -93,7 +98,7 @@ public class AccessCmd extends CCSubCommand {
             if (argParts.length == 2
                     && argParts[0] != null
                     && argParts[1] != null
-                    && Arrays.stream(nonPlayerArguments)
+                    && nonPlayerArguments.stream()
                             .anyMatch(argParts[0]::equalsIgnoreCase) // argParts[0] is one of the
                     // expected arguments
                     && (argParts[1].equalsIgnoreCase(localizedBooleanTrue)

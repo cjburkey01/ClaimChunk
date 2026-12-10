@@ -10,6 +10,7 @@ import com.cjburkey.claimchunk.data.DataConvert;
 import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
+import com.cjburkey.claimchunk.gui.CCGuiHandler;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.cjburkey.claimchunk.integration.worldguard.WorldGuardHandler;
 import com.cjburkey.claimchunk.layer.LWCInitLayer;
@@ -37,36 +38,6 @@ import org.jetbrains.annotations.Nullable;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
-
-// TODO: Split this plugin up into services that users can use
-//       Services:
-//          • Chunk handler
-//              • Claimed chunks
-//              • Access handling (per-chunk)
-//          • World profile handler
-//              • Access handling (per-world)
-//          • Player handler
-//              • Bidirectional UUID<->Username mapping
-//              • Access handling (per-user)
-//                  • Protection configuration overrides
-//       Events:
-//          • (Interface) CCCancellable
-//              • void cancel(String reason)
-//              • boolean isCancelled()
-//          • (Abstract) CCChunkEvent
-//              • World, Chunk
-//          • (Abstract) CCAccessEvent
-//              • UUID owner, UUID accessor
-//          • PlayerClaimEvent: CCChunkEvent + CCCancellable
-//              • Player, (mutable) Option<double> cost,
-//          • PlayerUnclaimEvent: CCChunkEvent + CCCancellable
-//              • Player, (mutable) Option<double> refund,
-//          • PlayerGrantAccessEvent: CCAccessEvent + CCCancellable
-//              • (Nullable) Player ownerPly, (Nullable) Player accessorPly
-//          • PlayerTakeAccessEvent: CCAccessEvent + CCCancellable
-//              • (Nullable) Player ownerPly, (Nullable) Player accessorPly
-//          • ChunkAutoUnclaimEvent
-//              • UUID owner, List<Chunk>
 
 public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
@@ -111,6 +82,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     // The main handler (may not always be here, please don't rely on this)
     @Getter private MainHandler mainHandler;
     @Getter private ChunkOutlineHandler chunkOutlineHandler;
+    @Getter private CCGuiHandler guiHandler;
 
     // Config conversion storage
     private FromPre0023 fromPre0023;
@@ -398,69 +370,15 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
     }
 
-    @SuppressWarnings("CommentedOutCode")
     private boolean initDataHandler() {
-        // Initialize the data handler if another plugin hasn't substituted one already
-        /*if (dataHandler == null) {
-            // The ternary operator is great
-            // But it's ugly sometimes
-            // Yuck!
-            dataHandler =
-                    (config.getUseDatabase())
-                            ? ((config.getGroupRequests())
-                                    ? new BulkMySQLDataHandler<>(
-                                            this,
-                                            this::createJsonDataHandler,
-                                            JsonDataHandler::deleteFiles)
-                                    : new MySQLDataHandler<>(
-                                            this,
-                                            this::createJsonDataHandler,
-                                            JsonDataHandler::deleteFiles))
-                            : createJsonDataHandler();
-        }*/
+        // Initialize the data handler if another plugin hasn't substituted one already. I doubt anyone would want to, but it's an option lol
         if (dataHandler == null) {
             File dataFolder = new File(getDataFolder(), "/data");
+            //noinspection ResultOfMethodCallIgnored
             dataFolder.mkdirs();
             File sqliteFile = new File(dataFolder, "/claimAndPlayerData.sqlite3");
-            File oldClaimedFile = new File(dataFolder, "/claimedChunks.json");
-            File oldPlayerFile = new File(dataFolder, "/playerData.json");
-            boolean oldUseDb = config.getUseDatabase();
-
-            IClaimChunkDataHandler oldDataHandler = null;
-            if (!sqliteFile.exists()
-                    && (oldUseDb || (oldClaimedFile.exists() && oldPlayerFile.exists()))) {
-                oldDataHandler =
-                        oldUseDb
-                                ? ((config.getGroupRequests())
-                                        ? new BulkMySQLDataHandler<>(
-                                                this, this::createJsonDataHandler, ignored -> {})
-                                        : new MySQLDataHandler<>(
-                                                this, this::createJsonDataHandler, ignored -> {}))
-                                : createJsonDataHandler();
-            }
 
             dataHandler = new SqLiteDataHandler(sqliteFile);
-
-            if (oldDataHandler != null) {
-                try {
-                    DataConvert.copyConvert(oldDataHandler, dataHandler);
-                    oldDataHandler.exit();
-
-                    if (oldClaimedFile.exists()) {
-                        Files.move(
-                                oldClaimedFile.toPath(),
-                                new File(dataFolder, "/OLD_claimedChunks.json").toPath());
-                    }
-                    if (oldPlayerFile.exists()) {
-                        Files.move(
-                                oldPlayerFile.toPath(),
-                                new File(dataFolder, "/OLD_playerData.json").toPath());
-                    }
-                } catch (Exception e) {
-                    throw new RuntimeException(
-                            "Failed to initialize previous data handler to convert old data!", e);
-                }
-            }
         }
 
         Utils.debug("Using data handler \"%s\"", dataHandler.getClass().getName());
@@ -611,10 +529,13 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     }
 
     private void setupEvents() {
+        guiHandler = new CCGuiHandler();
+
         // Register all the event handlers
         getServer().getPluginManager().registerEvents(new PlayerConnectionHandler(this), this);
         getServer().getPluginManager().registerEvents(new PlayerMovementHandler(this), this);
         getServer().getPluginManager().registerEvents(new WorldProfileEventHandler(this), this);
+        getServer().getPluginManager().registerEvents(guiHandler, this);
     }
 
     private void setupNewCommands() {

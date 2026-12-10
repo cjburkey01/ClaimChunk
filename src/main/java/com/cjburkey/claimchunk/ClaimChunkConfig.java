@@ -48,20 +48,6 @@ public class ClaimChunkConfig {
     @Getter private int deleteOldBackupsAfterMinutes;
     @Getter private int minBackupIntervalInMinutes;
 
-    /* Database */
-
-    @Getter private boolean useDatabase;
-    @Getter private boolean groupRequests;
-    @Getter private boolean useSsl;
-    @Getter private boolean allowPublicKeyRetrieval;
-    @Getter private boolean convertOldData;
-    @Getter private boolean printDatabaseDebug;
-    @Getter private int databasePort;
-    @Getter private String databaseName;
-    @Getter private String databaseHostname;
-    @Getter private String databaseUsername;
-    @Getter private String databasePassword;
-
     /* Economy */
 
     @Getter private boolean useEconomy;
@@ -73,6 +59,22 @@ public class ClaimChunkConfig {
 
     @Getter private boolean anonymousMetrics;
     @Getter private boolean debugSpam;
+
+    /* GUI */
+    @Getter private String guiMenuBackButtonItem;
+    @Getter private String guiMainMenuCurrentChunkItem;
+    @Getter private String guiMainMenuChunkMapItem;
+    @Getter private String guiMainMenuPermFlagsItem;
+    @Getter private boolean guiMapMenuAllowClaimOtherChunks;
+    @Getter private String guiMapMenuUnclaimedItem;
+    @Getter private String guiMapMenuSelfClaimedItem;
+    @Getter private String guiMapMenuOtherClaimedItem;
+    @Getter private String guiMapMenuCenterUnclaimedItem;
+    @Getter private String guiMapMenuCenterSelfClaimedItem;
+    @Getter private String guiMapMenuCenterOtherClaimedItem;
+    @Getter private String guiPermSelectMenuItem;
+    @Getter private String guiPermModifyAllowItem;
+    @Getter private String guiPermModifyDenyItem;
 
     /* Titles */
 
@@ -145,18 +147,6 @@ public class ClaimChunkConfig {
         deleteOldBackupsAfterMinutes = getInt("data", "deleteOldBackupsAfterMinutes");
         minBackupIntervalInMinutes = getInt("data", "minBackupIntervalInMinutes");
 
-        useDatabase = getBool("database", "useDatabase");
-        groupRequests = getBool("database", "groupRequests");
-        useSsl = getBool("database", "useSsl");
-        allowPublicKeyRetrieval = getBool("database", "allowPublicKeyRetrieval");
-        convertOldData = getBool("database", "convertOldData");
-        printDatabaseDebug = getBool("database", "printDebug");
-        databasePort = getInt("database", "port");
-        databaseName = getString("database", "database");
-        databaseHostname = getString("database", "hostname");
-        databaseUsername = getString("database", "username");
-        databasePassword = getString("database", "password");
-
         useEconomy = getBool("economy", "useEconomy");
         firstFreeChunks = getInt("economy", "firstFreeChunks");
         claimPrice = getDouble("economy", "claimPrice");
@@ -164,6 +154,21 @@ public class ClaimChunkConfig {
 
         anonymousMetrics = getBool("log", "anonymousMetrics");
         debugSpam = getBool("log", "debugSpam");
+
+        guiMenuBackButtonItem = getString("gui", "menuBackButtonItem");
+        guiMainMenuCurrentChunkItem = getString("gui", "mainMenuCurrentChunkItem");
+        guiMainMenuChunkMapItem = getString("gui", "mainMenuChunkMapItem");
+        guiMainMenuPermFlagsItem = getString("gui", "mainMenuPermFlagsItem");
+        guiMapMenuAllowClaimOtherChunks = getBool("gui", "mapMenuAllowClaimOtherChunks");
+        guiMapMenuUnclaimedItem = getString("gui", "mapMenuUnclaimedItem");
+        guiMapMenuSelfClaimedItem = getString("gui", "mapMenuSelfClaimedItem");
+        guiMapMenuOtherClaimedItem = getString("gui", "mapMenuOtherClaimedItem");
+        guiMapMenuCenterUnclaimedItem = getString("gui", "mapMenuCenterUnclaimedItem");
+        guiMapMenuCenterSelfClaimedItem = getString("gui", "mapMenuCenterSelfClaimedItem");
+        guiMapMenuCenterOtherClaimedItem = getString("gui", "mapMenuCenterOtherClaimedItem");
+        guiPermSelectMenuItem = getString("gui", "permSelectMenuItem");
+        guiPermModifyAllowItem = getString("gui", "permModifyAllowItem");
+        guiPermModifyDenyItem = getString("gui", "permModifyDenyItem");
 
         useTitlesInsteadOfChat = getBool("titles", "useTitlesInsteadOfChat");
         useActionBar = getBool("titles", "useActionBar");
