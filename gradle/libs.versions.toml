@@ -13,7 +13,7 @@ worldguard-bukkit = "7.0.21"
 placeholder-api = "2.12.3"
 lwcx = "2.5.0"
 # Runtime
-sqlite-jdbc = "3.54.1.0"
+sqlite-jdbc = "3.55.0.0"
 persistence-api = "3.2.0"
 transaction-api = "2.0.1"
 q2o = "3.20"
