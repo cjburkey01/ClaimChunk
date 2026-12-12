@@ -125,6 +125,7 @@ tasks {
             "junit.jupiter.extensions.autodetection.enabled"    to "true",
             "junit.jupiter.testinstance.lifecycle.default"      to "per_class"
         )
+        jvmArgs.add("--enable-native-access=ALL-UNNAMED")
 
         finalizedBy("cleanTests")
     }
