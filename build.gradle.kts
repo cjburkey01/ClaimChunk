@@ -14,8 +14,8 @@ object Consts {
     const val JAVA_VERSION = 21
 
     const val LATEST_MC_VERSION = "26.3"
-    const val LIVE_VERSION = "0.1.0-RC2"
-    const val THIS_VERSION = "0.1.0-RC2"
+    const val LIVE_VERSION = "0.1.0"
+    const val THIS_VERSION = "0.1.0"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
