@@ -11,11 +11,11 @@ plugins {
 }
 
 object Consts {
-    const val JAVA_VERSION = 21
+    const val JAVA_VERSION = 25
 
-    const val LATEST_MC_VERSION = "26.3"
+    const val LATEST_MC_VERSION = "26.4"
     const val LIVE_VERSION = "0.1.0"
-    const val THIS_VERSION = "0.1.0"
+    const val THIS_VERSION = "0.2.0-ALPHA1"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
@@ -23,7 +23,7 @@ object Consts {
     // Only used if you run `gradlew installSpigot`
     const val SPIGOT_BUILD_TOOLS_URL
         = "https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar"
-    const val SPIGOT_REV = "1.21"
+    const val SPIGOT_REV = "26.1"
 
     // Directories
     const val TEST_SERVER_DIR = "run"
