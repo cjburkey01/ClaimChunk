@@ -15,6 +15,7 @@ public class ClaimChunkConfig {
 
     @Getter private boolean checkForUpdates;
     @Getter private boolean disablePermissions;
+    @Getter private boolean enableGui;
 
     /* Colors */
 
@@ -115,6 +116,7 @@ public class ClaimChunkConfig {
     public void reload() {
         checkForUpdates = getBool("basic", "checkForUpdates");
         disablePermissions = getBool("basic", "disablePermissions");
+        enableGui = getBool("basic", "enableGui");
 
         try {
             infoColor = ChatColor.valueOf(getString("colors", "infoColor"));

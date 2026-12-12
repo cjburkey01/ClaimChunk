@@ -61,9 +61,6 @@ public class ClaimChunkBaseCommand extends SmartCommand {
                 new CommandStr(new HelpCmd(claimChunk, this), "help"),
                 // `/chunk info`
                 new CommandStr(new InfoCmd(claimChunk), "info"),
-                // `/chunk gui`
-                // TODO: GET THIS READY TO GO
-                new CommandStr(new GuiCmd(claimChunk), "gui"),
                 // `/chunk list`
                 new CommandStr(new ListCmd(claimChunk), "list"),
                 // `/chunk name`
@@ -78,6 +75,11 @@ public class ClaimChunkBaseCommand extends SmartCommand {
                 new CommandStr(new UnclaimCmd(claimChunk), "unclaim"),
                 // `/chunk scan`
                 new CommandStr(new ScanCmd(claimChunk), "scan"));
+        // `/chunk gui`
+        // TODO: GET THIS READY TO GO
+        if (claimChunk.getConfigHandler().getEnableGui()) {
+            registerCmds(new CommandStr(new GuiCmd(claimChunk), "gui"));
+        }
 
         // Admin commands
         registerCmds(

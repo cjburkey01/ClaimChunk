@@ -5,6 +5,7 @@
 basic:
   disablePermissions: false
   checkForUpdates: true
+  enableGui: true
 
 log:
   debugSpam: false
