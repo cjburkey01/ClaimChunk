@@ -1,7 +1,7 @@
 ![ClaimChunk Logo](imgs/icon64.png)
 ![ClaimChunk Title](imgs/logo_carrier.png)
 
-[![Plugin Version](https://img.shields.io/static/v1?label=Version&message=0.1.0-RC1&color=blueviolet&style=for-the-badge)](https://github.com/cjburkey01/ClaimChunk/releases)
+[![Plugin Version](https://img.shields.io/static/v1?label=Version&message=0.1.0-RC2&color=blueviolet&style=for-the-badge)](https://github.com/cjburkey01/ClaimChunk/releases)
 [![Maven Central Version](https://img.shields.io/maven-central/v/com.cjburkey.claimchunk/claimchunk?label=Maven%20Central&color=blueviolet&style=for-the-badge)](https://central.sonatype.com/artifact/com.cjburkey.claimchunk/claimchunk)
 [![Minecraft Version](https://img.shields.io/static/v1?label=Spigot&message=26.3&color=blueviolet&style=for-the-badge)](https://www.spigotmc.org/resources/claimchunk.44458/)
 ![Java Version](https://img.shields.io/static/v1?label=Java&message=21&color=blueviolet&style=for-the-badge)
@@ -103,20 +103,20 @@ Maven:
 <dependency>
     <groupId>com.cjburkey.claimchunk</groupId>
     <artifactId>claimchunk</artifactId>
-    <version>0.1.0-RC1</version>
+    <version>0.1.0-RC2</version>
 </dependency>
 ```
 
 Gradle (Groovy):
 
 ```groovy
-implementation 'com.cjburkey.claimchunk:claimchunk:0.1.0-RC1'
+implementation 'com.cjburkey.claimchunk:claimchunk:0.1.0-RC2'
 ```
 
 Gradle (Kotlin):
 
 ```kotlin
-implementation("com.cjburkey.claimchunk:claimchunk:0.1.0-RC1")
+implementation("com.cjburkey.claimchunk:claimchunk:0.1.0-RC2")
 ```
 
 Building
@@ -131,7 +131,7 @@ First, you'll need to clone the repo either using the Git command:<br />
 `git clone git@github.com:cjburkey01/ClaimChunk.git`<br />
 or downloading the repository source using the button shown below (Or you can click the image!):
 
-[![ClaimChunk Logo](imgs/github-download-source.png)](https://github.com/cjburkey01/ClaimChunk/archive/refs/heads/main.zip)
+[![Download code from repository](imgs/github-download-source.png)](https://github.com/cjburkey01/ClaimChunk/archive/refs/heads/main.zip)
 
 Once you have obtained the repo, inside the local repository, you'll just need to execute this Gradle Wrapper command:
 * `./gradlew build` for Unix/Mac
