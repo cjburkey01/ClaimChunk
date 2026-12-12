@@ -6,7 +6,7 @@ shadow = "9.6.1"
 maven-publish = "0.37.0"
 # Compile time
 jetbrains-annotations = "26.1.0"
-spigot-api = "26.1-R0.1-SNAPSHOT"
+spigot-api = "26.2-R0.1-SNAPSHOT"
 vault-api = "1.7.1"
 worldedit-core = "7.4.6"
 worldguard-bukkit = "7.0.21"
