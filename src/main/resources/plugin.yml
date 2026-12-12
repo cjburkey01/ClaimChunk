@@ -60,6 +60,9 @@ permission:
   claimchunk.auto:
     description: 'Allow player to automatically claim chunks they walk into.'
     default: true
+  claimchunk.gui:
+    description: 'Allow players to open the GUI and use it to claim chunks & modify permissions'
+    default: true
 
   # This acts as a "package" permission to give all the basic required permissions to players
   claimchunk.player:
@@ -80,6 +83,7 @@ permission:
       claimchunk.list: true
       claimchunk.name: true
       claimchunk.info: true
+      claimchunk.gui: true
 
   # The following permissions are not given by default to players
   claimchunk.update:

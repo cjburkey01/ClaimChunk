@@ -236,7 +236,7 @@ public record SqLiteWrapper(File dbFile, boolean usesTransactionManager) impleme
                     connection.prepareStatement(
                             """
                             UPDATE player_data
-                            SET receiveAlerts=?
+                            SET alerts_enabled=?
                             WHERE player_uuid=?
                             """)) {
                 statement.setBoolean(1, receiveAlerts);

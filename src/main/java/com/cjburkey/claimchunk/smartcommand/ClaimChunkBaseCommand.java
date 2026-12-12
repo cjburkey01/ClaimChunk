@@ -62,6 +62,7 @@ public class ClaimChunkBaseCommand extends SmartCommand {
                 // `/chunk info`
                 new CommandStr(new InfoCmd(claimChunk), "info"),
                 // `/chunk gui`
+                // TODO: GET THIS READY TO GO
                 new CommandStr(new GuiCmd(claimChunk), "gui"),
                 // `/chunk list`
                 new CommandStr(new ListCmd(claimChunk), "list"),
