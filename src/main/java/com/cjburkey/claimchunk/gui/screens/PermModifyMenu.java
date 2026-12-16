@@ -5,6 +5,7 @@ import com.cjburkey.claimchunk.ClaimChunkConfig;
 import com.cjburkey.claimchunk.gui.GuiMenuScreen;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.cjburkey.claimchunk.smartcommand.sub.ply.AccessCmd;
+
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;

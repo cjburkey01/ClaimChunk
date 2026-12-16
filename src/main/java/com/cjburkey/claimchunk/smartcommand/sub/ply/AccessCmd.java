@@ -1,9 +1,9 @@
 package com.cjburkey.claimchunk.smartcommand.sub.ply;
 
+import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
+
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.smartcommand.CCSubCommand;
-
-import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -20,20 +20,20 @@ public class AccessCmd extends CCSubCommand {
     // I feel ugly putting this here, but I'm too lazy and it'll change soon enough (tm).
     public static final String[] accessFlags =
             new String[] {
-                    "break",
-                    "place",
-                    "doors",
-                    "redstone",
-                    "interactVehicles",
-                    "interactEntities",
-                    "interactBlocks",
-                    "useContainers"
+                "break",
+                "place",
+                "doors",
+                "redstone",
+                "interactVehicles",
+                "interactEntities",
+                "interactBlocks",
+                "useContainers"
             };
 
     private static final HashSet<String> nonPlayerArguments = new HashSet<>();
+
     static {
-        Collections.addAll(nonPlayerArguments,
-                accessFlags);
+        Collections.addAll(nonPlayerArguments, accessFlags);
         nonPlayerArguments.add("allChunks");
     }
 

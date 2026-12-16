@@ -4,6 +4,7 @@ import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
 import com.cjburkey.claimchunk.gui.GuiMenuScreen;
+
 import org.bukkit.Chunk;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -96,7 +97,7 @@ public class MainMenu extends GuiMenuScreen {
                 splitLineLore(claimChunk.getMessages().guiMainMenuPermFlagsDescription),
                 (clickType, stack) -> {
                     Utils.msg(getPlayer(), "Not implemented yet!");
-                    //openGui(new PermSelectMenu(claimChunk, getPlayer()));
+                    // openGui(new PermSelectMenu(claimChunk, getPlayer()));
                 });
     }
 }

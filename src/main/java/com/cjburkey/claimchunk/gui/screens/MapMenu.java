@@ -6,6 +6,7 @@ import com.cjburkey.claimchunk.chunk.ChunkHandler;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
 import com.cjburkey.claimchunk.gui.GuiMenuScreen;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
+
 import org.bukkit.Chunk;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -101,9 +102,12 @@ public class MapMenu extends GuiMenuScreen {
                         guiChunkPosText(offsetChunk),
                         lore,
                         (clickType, stack) -> {
-                            Chunk chunk = getPlayer().getWorld().getChunkAt(offsetChunk.x(), offsetChunk.z());
+                            Chunk chunk =
+                                    getPlayer()
+                                            .getWorld()
+                                            .getChunkAt(offsetChunk.x(), offsetChunk.z());
                             if (clickType.isLeftClick()) {
-                                 claimChunk.getMainHandler().claimChunk(getPlayer(), chunk);
+                                claimChunk.getMainHandler().claimChunk(getPlayer(), chunk);
                                 refresh();
                             } else if (clickType.isRightClick()) {
                                 claimChunk

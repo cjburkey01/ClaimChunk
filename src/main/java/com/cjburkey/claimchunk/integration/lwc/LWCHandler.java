@@ -2,6 +2,7 @@ package com.cjburkey.claimchunk.integration.lwc;
 
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
+
 import lombok.Getter;
 
 import org.bukkit.Chunk;

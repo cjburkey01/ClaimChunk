@@ -6,7 +6,9 @@ import com.cjburkey.claimchunk.chunk.*;
 import com.cjburkey.claimchunk.cmd.*;
 import com.cjburkey.claimchunk.config.ClaimChunkWorldProfileHandler;
 import com.cjburkey.claimchunk.config.ccconfig.*;
-import com.cjburkey.claimchunk.data.DataConvert;
+import com.cjburkey.claimchunk.data.data020.CachingDataHandler;
+import com.cjburkey.claimchunk.data.data020.DBHelper;
+import com.cjburkey.claimchunk.data.data020.DBInterface;
 import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
@@ -37,7 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.*;
 import java.lang.reflect.Field;
-import java.nio.file.Files;
+import java.sql.SQLException;
 
 public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
@@ -63,6 +65,9 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     // The current data handler
     private IClaimChunkDataHandler dataHandler;
+    // TODO: NEW DATA HANLDER;
+    @Getter DBInterface dbInterface;
+    @Getter CachingDataHandler newDataHandlerRenameLater;
 
     // Whether the plugin should use an economy plugin
     private boolean useEcon = false;
@@ -371,13 +376,27 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     }
 
     private boolean initDataHandler() {
-        // Initialize the data handler if another plugin hasn't substituted one already. I doubt anyone would want to, but it's an option lol
+        File dataFolder = new File(getDataFolder(), "/data");
+        // TODO: NEW DATA HANDLER
+        try {
+            var sqliteFile = new File(dataFolder, "/data.sqlite3");
+            dbInterface = new DBInterface(new DBHelper(sqliteFile));
+            newDataHandlerRenameLater = new CachingDataHandler(dbInterface);
+            newDataHandlerRenameLater.loadPlayers();
+            newDataHandlerRenameLater.loadGlobalPerms();
+        } catch (SQLException e) {
+            Utils.err("Failed to initialize new database handler! This is fatal!");
+            throw new RuntimeException(e);
+        }
+
+        // TODO: REMOVE THESE
+
+        // Initialize the data handler if another plugin hasn't substituted one already. I doubt
+        // anyone would want to, but it's an option lol
         if (dataHandler == null) {
-            File dataFolder = new File(getDataFolder(), "/data");
             //noinspection ResultOfMethodCallIgnored
             dataFolder.mkdirs();
             File sqliteFile = new File(dataFolder, "/claimAndPlayerData.sqlite3");
-
             dataHandler = new SqLiteDataHandler(sqliteFile);
         }
 
@@ -617,9 +636,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Disable each layer
         modularLayerHandler.onDisable();
 
-        // Remove LWC module
-
-
         // Unregister the command so it can be re-registered upon reload.
         mainCommand.removeFromMap();
 
@@ -629,6 +645,10 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Unsubscribe all of ClaimChunk's event listeners
         HandlerList.unregisterAll(this);
 
+        // TODO: NEW DATA HANDLER
+        dbInterface.db().close();
+
+        // TODO: REMOVE ME
         // Cleanup data handler
         if (dataHandler != null) {
             try {
