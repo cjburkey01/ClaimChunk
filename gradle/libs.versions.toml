@@ -9,7 +9,7 @@ jetbrains-annotations = "26.1.0"
 spigot-api = "26.1-R0.1-SNAPSHOT"
 vault-api = "1.7.1"
 worldedit-core = "7.4.6"
-worldguard-bukkit = "7.0.21"
+worldguard-bukkit = "7.0.22"
 placeholder-api = "2.12.3"
 lwcx = "2.5.0"
 # Runtime
