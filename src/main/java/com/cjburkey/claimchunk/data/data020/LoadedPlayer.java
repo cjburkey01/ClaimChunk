@@ -11,21 +11,15 @@ public class LoadedPlayer {
     public String username;
     public @Nullable String chunkName;
     public long lastOnlineTime;
-    public int extraClaims;
-    public boolean receiveAlerts;
 
     public LoadedPlayer(
             @NotNull UUID uuid,
             @NotNull String username,
             @Nullable String chunkName,
-            long lastOnlineTime,
-            int extraClaims,
-            boolean receiveAlerts) {
+            long lastOnlineTime) {
         this.uuid = uuid;
         this.username = username;
         this.chunkName = chunkName;
         this.lastOnlineTime = lastOnlineTime;
-        this.extraClaims = extraClaims;
-        this.receiveAlerts = receiveAlerts;
     }
 }

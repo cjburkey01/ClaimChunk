@@ -7,11 +7,14 @@ import com.cjburkey.claimchunk.cmd.*;
 import com.cjburkey.claimchunk.config.ClaimChunkWorldProfileHandler;
 import com.cjburkey.claimchunk.config.ccconfig.*;
 import com.cjburkey.claimchunk.data.data020.CachingDataHandler;
-import com.cjburkey.claimchunk.data.data020.DBHelper;
+import com.cjburkey.claimchunk.data.data020.DBConnection;
 import com.cjburkey.claimchunk.data.data020.DBInterface;
 import com.cjburkey.claimchunk.data.newdata.*;
 import com.cjburkey.claimchunk.data.sqlite.SqLiteDataHandler;
 import com.cjburkey.claimchunk.event.*;
+import com.cjburkey.claimchunk.flag.FlagHandler;
+import com.cjburkey.claimchunk.flag.effect.FlagEffectTypeHandler;
+import com.cjburkey.claimchunk.flag.effects.BreakBlockEffect;
 import com.cjburkey.claimchunk.gui.CCGuiHandler;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.cjburkey.claimchunk.integration.worldguard.WorldGuardHandler;
@@ -22,7 +25,6 @@ import com.cjburkey.claimchunk.player.*;
 import com.cjburkey.claimchunk.rank.RankHandler;
 import com.cjburkey.claimchunk.service.prereq.claim.*;
 import com.cjburkey.claimchunk.smartcommand.CCBukkitCommand;
-import com.cjburkey.claimchunk.transition.FromPre0023;
 import com.cjburkey.claimchunk.update.*;
 
 import lombok.Getter;
@@ -30,6 +32,7 @@ import lombok.Getter;
 import org.bstats.MetricsBase;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.*;
+import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -65,9 +68,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     // The current data handler
     private IClaimChunkDataHandler dataHandler;
-    // TODO: NEW DATA HANLDER;
-    @Getter DBInterface dbInterface;
-    @Getter CachingDataHandler newDataHandlerRenameLater;
 
     // Whether the plugin should use an economy plugin
     private boolean useEcon = false;
@@ -89,14 +89,18 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     @Getter private ChunkOutlineHandler chunkOutlineHandler;
     @Getter private CCGuiHandler guiHandler;
 
-    // Config conversion storage
-    private FromPre0023 fromPre0023;
-
     // An instance of the class responsible for handling all localized messages
     @Getter private V2JsonMessages messages;
 
     // A list that contains all the players that are in admin mode.
     @Getter private final AdminOverride adminOverrideHandler = new AdminOverride();
+
+    // TODO: NEW STUFF
+    @Getter CCFiles files;
+    @Getter final FlagEffectTypeHandler flagEffectTypeHandler = new FlagEffectTypeHandler();
+    @Getter final FlagHandler flagHandler = new FlagHandler();
+    @Getter DBInterface dbInterface;
+    @Getter CachingDataHandler newDataHandlerRenameLater;
 
     // The modular plugin initialization system section.
     // The way this works is relative simple:
@@ -118,6 +122,9 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Initialize static utilities
         Utils.init(this);
 
+        // Get references to all the files/folders we'll need to use
+        files = new CCFiles(getDataFolder());
+
         // Enable debug messages, if its enabled in config
         if (getConfig().getBoolean("log.debug")) {
             Utils.overrideDebugEnable();
@@ -131,12 +138,12 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             Utils.debug("Plugin version is nonstandard release %s", version);
         }
 
-        // Try to update the config to 0.0.23+ if it has old values.
-        fromPre0023 = new FromPre0023(this);
-
         // Load the config
         setupConfig();
         Utils.debug("Config set up.");
+
+        // Load flags
+        initializeFlags();
 
         // Load default initialization layers
         initLayers();
@@ -144,10 +151,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Initialize the world profile manager
         profileManager =
                 new ClaimChunkWorldProfileHandler(
-                        this,
-                        new File(getDataFolder(), "/worlds/"),
-                        new CCConfigParser(),
-                        new CCConfigWriter());
+                        this, files.worldsFolder, new CCConfigParser(), new CCConfigWriter());
 
         // Initialize the chunk particle outline system
         Particle particle;
@@ -177,6 +181,85 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             }
         } else {
             Utils.log("Skipped registering WorldGuard flag, it's already initialized");
+        }
+    }
+
+    private void initializeFlags() {
+        flagEffectTypeHandler.addFlagEffectType(new BreakBlockEffect());
+        loadFlagFiles();
+    }
+
+    private void uninitializeFlags() {
+        flagHandler.clear();
+        flagEffectTypeHandler.clear();
+    }
+
+    private void loadFlagFiles() {
+        YamlConfiguration customFlagConfig = null;
+        boolean shouldLoadDefaults = true;
+        // Load custom flags if the server owner has created any
+        if (files.customFlagFile.exists()) {
+            try {
+                var config = new YamlConfiguration();
+                config.options().parseComments(true);
+                config.load(files.customFlagFile);
+                // Leave it null if we had an exception above
+                shouldLoadDefaults = config.getBoolean("basic.use_defaults", true);
+                customFlagConfig = config;
+            } catch (IOException e) {
+                Utils.err("Failed to load custom flag configuration file!");
+                //noinspection CallToPrintStackTrace
+                e.printStackTrace();
+            } catch (InvalidConfigurationException e) {
+                Utils.err("Failed to parse custom flag configuration file!");
+                //noinspection CallToPrintStackTrace
+                e.printStackTrace();
+            }
+        } else {
+            try {
+                var _ = files.customFlagFile.createNewFile();
+            } catch (IOException e) {
+                Utils.err("Failed to create empty custom flags file: %s", e.getMessage());
+            }
+        }
+
+        // Load the default flags from the jar
+        InputStream defaultFlagsJar = getResource("default-flags.yml");
+        if (defaultFlagsJar == null) {
+            Utils.err("Failed to locate the `default-flags.yml` resource in my jar file!");
+            return;
+        }
+        var defaultFlagsConfig = new YamlConfiguration();
+        defaultFlagsConfig.options().parseComments(true);
+        try {
+            defaultFlagsConfig.load(new InputStreamReader(defaultFlagsJar));
+        } catch (IOException e) {
+            Utils.err("Failed to load default-flags.yml resource: %s", e.getMessage());
+        } catch (InvalidConfigurationException e) {
+            Utils.err(
+                    "Failed to parse built-in default-flags.yml file! THIS IS PROBABLY CJ'S"
+                            + " FAULT!");
+            Utils.err("Enable debug setting in config.yml to see the error");
+            if (config.getDebugSpam()) {
+                //noinspection CallToPrintStackTrace
+                e.printStackTrace();
+            }
+        }
+        // Write out the defaults for reference
+        try {
+            defaultFlagsConfig.save(files.defaultFlagsFile);
+        } catch (IOException e) {
+            Utils.err("Failed to write default-flags.yml file: %s", e.getMessage());
+        }
+
+        // Load defaults first
+        if (shouldLoadDefaults) {
+            flagHandler.loadFromConfig(flagEffectTypeHandler, defaultFlagsConfig);
+            Utils.log("Loaded default flags");
+        }
+        if (customFlagConfig != null) {
+            flagHandler.loadFromConfig(flagEffectTypeHandler, customFlagConfig);
+            Utils.log("Custom flags loaded");
         }
     }
 
@@ -239,11 +322,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // file to the new location if an old one exists but the new one
         // doesn't. The old file *won't be deleted* but it won't be loaded
         // once the new one exists either.
-        rankHandler =
-                new RankHandler(
-                        new File(getDataFolder(), "/ranks.json"),
-                        new File(getDataFolder(), "/data/ranks.json"),
-                        this);
+        rankHandler = new RankHandler(files.ranksFile, this);
 
         // Initialize the messages displayed to the player
         initMessages();
@@ -279,9 +358,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             e.printStackTrace();
         }
         Utils.debug("Loaded rank data.");
-
-        // Save our converted profile information after the worlds for the server have been loaded
-        fromPre0023.saveConvertedProfiles();
 
         // If the server doesn't have a world named "world", we can remove it because we only used
         // it as a default during conversion.
@@ -376,11 +452,9 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     }
 
     private boolean initDataHandler() {
-        File dataFolder = new File(getDataFolder(), "/data");
         // TODO: NEW DATA HANDLER
         try {
-            var sqliteFile = new File(dataFolder, "/data.sqlite3");
-            dbInterface = new DBInterface(new DBHelper(sqliteFile));
+            dbInterface = new DBInterface(new DBConnection(files.newSqliteFile));
             newDataHandlerRenameLater = new CachingDataHandler(dbInterface);
             newDataHandlerRenameLater.loadPlayers();
             newDataHandlerRenameLater.loadGlobalPerms();
@@ -394,9 +468,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Initialize the data handler if another plugin hasn't substituted one already. I doubt
         // anyone would want to, but it's an option lol
         if (dataHandler == null) {
-            //noinspection ResultOfMethodCallIgnored
-            dataFolder.mkdirs();
-            File sqliteFile = new File(dataFolder, "/claimAndPlayerData.sqlite3");
+            File sqliteFile = new File(files.dataFolder, "/claimAndPlayerData.sqlite3");
             dataHandler = new SqLiteDataHandler(sqliteFile);
         }
 
@@ -423,7 +495,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     private void initMessages() {
         try {
             // Try to load the messages json file
-            messages = V2JsonMessages.load(new File(getDataFolder(), "/messages.json"));
+            messages = V2JsonMessages.load(files.messagesFile);
         } catch (IOException e) {
             Utils.err("Failed to load ClaimChunk/messages.json");
             //noinspection CallToPrintStackTrace
@@ -465,15 +537,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         Utils.log("Economy not enabled.");
     }
 
-    @SuppressWarnings("unused")
-    private JsonDataHandler createJsonDataHandler() {
-        // Create the basic JSON data handler
-        return new JsonDataHandler(
-                this,
-                new File(getDataFolder(), "/data/claimedChunks.json"),
-                new File(getDataFolder(), "/data/playerData.json"));
-    }
-
     private void handleAutoUnclaim() {
         int length = config.getAutomaticUnclaimSeconds();
         // Less than 1 will disable the check
@@ -513,8 +576,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
     }
 
     private void setupConfig() {
-        File configFile = new File(getDataFolder() + File.separator + "config.yml");
-        if (!configFile.exists()) {
+        if (!files.configFile.exists()) {
             getConfig().options().copyDefaults(true);
         } else {
             InputStream resourceStream = getResource("config.yml");
@@ -637,7 +699,9 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         modularLayerHandler.onDisable();
 
         // Unregister the command so it can be re-registered upon reload.
-        mainCommand.removeFromMap();
+        if (mainCommand != null) {
+            mainCommand.removeFromMap();
+        }
 
         // Cancel repeating tasks (this is done automatically, right? but I do it just in case)
         Bukkit.getScheduler().cancelTasks(this);
@@ -647,6 +711,8 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         // TODO: NEW DATA HANDLER
         dbInterface.db().close();
+
+        uninitializeFlags();
 
         // TODO: REMOVE ME
         // Cleanup data handler

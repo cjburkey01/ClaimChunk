@@ -30,22 +30,6 @@ public class CCConfigHandler<ConfigType> {
     }
 
     public boolean save(Function<ConfigType, String> serializeConfig) {
-        // Try to create the parent file if it doesn't exist
-        if (configFile.getParentFile() != null
-                && !configFile.getParentFile().exists()
-                && !configFile.getParentFile().mkdirs()) {
-            Utils.err(
-                    "Failed to create parent directory \"%s\" for file \"%s\"",
-                    configFile.getParent(), configFile.getAbsolutePath());
-        }
-
-        // Check if the config can exist
-        if (!configFile.exists()
-                && (configFile.getParentFile() == null || !configFile.getParentFile().exists())) {
-            Utils.err("Unable to save config to file \"%s\"", configFile.getAbsolutePath());
-            return false;
-        }
-
         // Try to write the config to the file
         try (FileWriter writer = new FileWriter(configFile, false)) {
             writer.write(serializeConfig.apply(config));

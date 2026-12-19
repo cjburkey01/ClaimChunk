@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Nullable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.util.*;
 
 /**
@@ -16,7 +17,7 @@ import java.util.*;
  *
  * @since 0.2.0
  */
-public record DBInterface(@NotNull DBHelper db) {
+public record DBInterface(@NotNull DBConnection db) {
 
     /**
      * Retrieve all chunks within the provided range that have been claimed, and their owners. The
@@ -37,13 +38,16 @@ public record DBInterface(@NotNull DBHelper db) {
             return outputMap;
         }
 
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT (`chunk_x`, `chunk_z`, `owner_uuid`) FROM `chunks`
-                                    WHERE `world_name` LIKE ? AND `chunk_x` > ? AND `chunk_z` > ? AND `chunk_x` <= ? AND `chunk_z` <= ?;
-                                """)) {
+        String sql =
+                """
+                    SELECT (`chunk_x`, `chunk_z`, `owner_uuid`) FROM `chunks`
+                    WHERE `world_name` LIKE ?
+                        AND `chunk_x` > ?
+                        AND `chunk_z` > ?
+                        AND `chunk_x` <= ?
+                        AND `chunk_z` <= ?;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             int paramIndex = writeChunkPos(stmt, 1, startPos);
             stmt.setInt(paramIndex++, endPosInc.x());
             stmt.setInt(paramIndex, endPosInc.z());
@@ -69,12 +73,14 @@ public record DBInterface(@NotNull DBHelper db) {
      * @throws SQLException Any error that occurs during the query process.
      */
     public @Nullable UUID getChunkOwner(@NotNull ChunkPos chunkPos) throws SQLException {
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT (`owner_uuid`) FROM `chunks` WHERE `world_name` LIKE ? AND `chunk_x` = ? AND `chunk_z` = ?;
-                                """)) {
+        String sql =
+                """
+                    SELECT (`owner_uuid`) FROM `chunks`
+                    WHERE `world_name` LIKE ?
+                        AND `chunk_x` = ?
+                        AND `chunk_z` = ?;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             writeChunkPos(stmt, 1, chunkPos);
             var results = stmt.executeQuery();
             if (results.next()) {
@@ -86,12 +92,11 @@ public record DBInterface(@NotNull DBHelper db) {
 
     public @NotNull List<LoadedPlayer> getAllPlayers() throws SQLException {
         var outputList = new ArrayList<LoadedPlayer>();
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT * FROM `players`;
-                                """)) {
+        String sql =
+                """
+                    SELECT * FROM `players`;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             var results = stmt.executeQuery();
             while (results.next()) {
                 var uuid = readUuidCol(results, "uuid");
@@ -102,17 +107,8 @@ public record DBInterface(@NotNull DBHelper db) {
                     chunkName = null;
                 }
                 var lastOnlineTime = results.getLong("last_online_time");
-                var extraClaims = results.getInt("extra_claims");
-                var receiveAlerts = results.getBoolean("receive_alerts");
 
-                outputList.add(
-                        new LoadedPlayer(
-                                uuid,
-                                username,
-                                chunkName,
-                                lastOnlineTime,
-                                extraClaims,
-                                receiveAlerts));
+                outputList.add(new LoadedPlayer(uuid, username, chunkName, lastOnlineTime));
             }
             return outputList;
         }
@@ -120,12 +116,13 @@ public record DBInterface(@NotNull DBHelper db) {
 
     public @NotNull List<LoadedPermission> getAllGlobalPermissions() throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT * FROM `permissions_global`;
-                                """)) {
+        String sql =
+                """
+                    SELECT * FROM `permissions`
+                    WHERE `chunk_id`=NULL
+                        AND `player_uuid`=NULL;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             var results = stmt.executeQuery();
             while (results.next()) {
                 var ownerUuid = readUuidCol(results, "owner_uuid");
@@ -143,12 +140,13 @@ public record DBInterface(@NotNull DBHelper db) {
     public @NotNull List<LoadedPermission> getAllGlobalPermissionsForTarget(
             @NotNull UUID targetPlayerUuid) throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT * FROM `permissions_player` WHERE `player_uuid` LIKE ?;
-                                """)) {
+        String sql =
+                """
+                    SELECT * FROM `permissions`
+                    WHERE `chunk_id`=NULL
+                        AND `player_uuid` LIKE ?;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             stmt.setString(1, targetPlayerUuid.toString());
 
             var results = stmt.executeQuery();
@@ -171,46 +169,23 @@ public record DBInterface(@NotNull DBHelper db) {
             throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
 
-        // Load for-all-players permissions for this chunk
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT * FROM `permissions_chunk`
-                                    INNER JOIN `chunks` ON `permissions_chunk`.`chunk_id`=`chunks`.`id`
-                                    WHERE `chunks`.`world_name` LIKE ? AND `chunks`.`chunk_x`=? AND `chunks`.`chunk_z`=?;
-                                """)) {
-            writeChunkPos(stmt, 1, chunkPos);
-
-            var results = stmt.executeQuery();
-            while (results.next()) {
-                var ownerUuid = readUuidCol(results, "owner_uuid");
-                if (ownerUuid == null) continue;
-                var flagName = results.getString("flag_name");
-                var enabled = results.getBoolean("enabled");
-
-                outputList.add(
-                        new LoadedPermission(
-                                new PermissionKey(ownerUuid, chunkPos, null, flagName), enabled));
-            }
-        }
-
-        // Load all player-specific permissions for this chunk.
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    SELECT * FROM `permissions_granular`
-                                    INNER JOIN `chunks` ON `permissions_granular`.`chunk_id`=`chunks`.`id`
-                                    WHERE `chunks`.`world_name` LIKE ? AND `chunks`.`chunk_x`=? AND `chunks`.`chunk_z`=?;
-                                """)) {
+        String sql =
+                """
+                    SELECT * FROM `permissions`
+                    INNER JOIN `chunks` ON `permissions`.`chunk_id`=`chunks`.`id`
+                    WHERE `chunks`.`world_name` LIKE ?
+                        AND `chunks`.`chunk_x`=?
+                        AND `chunks`.`chunk_z`=?;
+                """;
+        // Load all player-specific and global permissions for this chunk.
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             writeChunkPos(stmt, 1, chunkPos);
 
             var results = stmt.executeQuery();
             while (results.next()) {
                 var ownerUuid = readUuidCol(results, "owner_uuid");
                 var targetUuid = readUuidCol(results, "player_uuid");
-                if (ownerUuid == null || targetUuid == null) continue;
+                if (ownerUuid == null) continue;
                 var flagName = results.getString("flag_name");
                 var enabled = results.getBoolean("enabled");
 
@@ -220,30 +195,32 @@ public record DBInterface(@NotNull DBHelper db) {
                                 enabled));
             }
         }
+
+        return outputList;
     }
 
     public void insertOrUpdatePlayer(LoadedPlayer player) throws SQLException {
-        try (var stmt =
-                db.getConnection()
-                        .prepareStatement(
-                                """
-                                    INSERT INTO `players` (`uuid`, `username`, `chunk_name`, `last_online_time`, `extra_claims`, `receive_alerts`)
-                                    VALUES (?, ?, ?, ?, ?, ?)
-                                    ON CONFLICT(`key`) DO UPDATE SET
-                                        `username`=excluded.`username`,
-                                        `chunk_name`=excluded.`chunk_name`,
-                                        `last_online_time`=excluded.`last_online_time`,
-                                        `extra_claims`=excluded.`extra_claims`,
-                                        `receive_alerts`=excluded.`receive_alerts`;
-                                """)) {
+        String sql =
+                """
+                    INSERT INTO `players` (`uuid`, `username`, `chunk_name`, `last_online_time`)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(`key`) DO UPDATE SET
+                        `username`=excluded.`username`,
+                        `chunk_name`=excluded.`chunk_name`,
+                        `last_online_time`=excluded.`last_online_time`;
+                """;
+        try (var stmt = db.getConnection().prepareStatement(sql)) {
             stmt.setString(1, player.uuid.toString());
             stmt.setString(2, player.username);
             stmt.setString(3, player.chunkName);
             stmt.setLong(4, player.lastOnlineTime);
-            stmt.setInt(5, player.extraClaims);
-            stmt.setBoolean(6, player.receiveAlerts);
             stmt.execute();
         }
+    }
+
+    public void setPermission(@NotNull PermissionKey permissionKey, boolean enabled) {
+        // TODO: REMOVE EXISTING PERMISSION IF EXISTS.
+        //       ADD NEW PERMISSION.
     }
 
     /**
@@ -257,6 +234,9 @@ public record DBInterface(@NotNull DBHelper db) {
     public @Nullable UUID readUuidCol(@NotNull ResultSet results, @NotNull String columnName)
             throws SQLException {
         var uuidStr = results.getString(columnName);
+        if (uuidStr == null || results.wasNull()) {
+            return null;
+        }
         try {
             return UUID.fromString(uuidStr);
         } catch (Exception e) {

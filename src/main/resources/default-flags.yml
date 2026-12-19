@@ -1,0 +1,30 @@
+# Don't edit this file!
+# - THIS FILE IS OVERWRITTEN EVERY TIME THE PLUGIN LOADS! - #
+# This file contains the default flags loaded by ClaimChunk.
+# It simply exists as a reference of what the default flags look like, and how to format any custom ones.
+# To disable all these flags, open "/plugins/ClaimChunk/flags/custom-flags.yml" and add (without the '#' symbols):
+# basic:
+#   use_defaults: false
+# By doing so, your server will only load the flags defined within the custom flags file.
+
+
+#######
+####### TODO:
+#######
+#  "break",
+#  "place",
+#  "doors",
+#  "redstone",
+#  "interactVehicles",
+#  "interactEntities",
+#  "interactBlocks",
+#  "useContainers"
+
+
+flags:
+  break:
+    description: "Prevent players from breaking blocks when enabled"
+    enable_by_default: false
+    effects:
+      - type: prevent_break_block
+        when: disabled

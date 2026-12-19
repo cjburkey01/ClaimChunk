@@ -18,7 +18,7 @@ import java.sql.SQLException;
  *
  * @since 0.2.0
  */
-public class DBHelper {
+public class DBConnection {
 
     private final String connectionUrl;
     private Connection dbConnection = null;
@@ -30,7 +30,7 @@ public class DBHelper {
      * @param dbFile The SQLite database file
      * @throws SQLException Any error that occurs during migrations
      */
-    public DBHelper(@NotNull File dbFile) throws SQLException {
+    public DBConnection(@NotNull File dbFile) throws SQLException {
         connectionUrl = "jdbc:sqlite:" + dbFile;
         MigrationHandler.performNecessaryMigrations(getConnection());
     }
