@@ -5,6 +5,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
+/**
+ * Contains data associated with a player that has joined with ClaimChunk.
+ *
+ * @since 0.2.0
+ */
 public class LoadedPlayer {
 
     public final UUID uuid;

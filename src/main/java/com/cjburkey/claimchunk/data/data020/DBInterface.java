@@ -9,7 +9,6 @@ import org.jetbrains.annotations.Nullable;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLType;
 import java.util.*;
 
 /**
@@ -90,6 +89,12 @@ public record DBInterface(@NotNull DBConnection db) {
         }
     }
 
+    /**
+     * Retrieve all joined players from the database.
+     *
+     * @return Non-null list of players.
+     * @throws SQLException Any error that occurs reading the SQLite data.
+     */
     public @NotNull List<LoadedPlayer> getAllPlayers() throws SQLException {
         var outputList = new ArrayList<LoadedPlayer>();
         String sql =
@@ -114,6 +119,12 @@ public record DBInterface(@NotNull DBConnection db) {
         }
     }
 
+    /**
+     * Retrieve all permissions set by players that target all other players in all of the owner's chunks (by default).
+     *
+     * @return Non-null list of players.
+     * @throws SQLException Any error that occurs reading the SQLite data.
+     */
     public @NotNull List<LoadedPermission> getAllGlobalPermissions() throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
         String sql =
@@ -137,6 +148,13 @@ public record DBInterface(@NotNull DBConnection db) {
         }
     }
 
+    /**
+     * Retrieve all permissions assigned by other players to the target player that apply to all the owning players' chunks.
+     *
+     * @param targetPlayerUuid The UUID of the target.
+     * @return Non-null list of permissions.
+     * @throws SQLException Any error that occurs reading the SQLite data.
+     */
     public @NotNull List<LoadedPermission> getAllGlobalPermissionsForTarget(
             @NotNull UUID targetPlayerUuid) throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
@@ -165,6 +183,13 @@ public record DBInterface(@NotNull DBConnection db) {
         }
     }
 
+    /**
+     * Retrieve all permissions related to the given chunk. This will include permissions set by the owner targeting all players as well as targeting particular players.
+     *
+     * @param chunkPos The chunk.
+     * @return Non-null list of permissions.
+     * @throws SQLException Any error that occurs reading the SQLite data.
+     */
     public @NotNull List<LoadedPermission> getAllPermissionsForChunk(@NotNull ChunkPos chunkPos)
             throws SQLException {
         var outputList = new ArrayList<LoadedPermission>();
@@ -199,11 +224,17 @@ public record DBInterface(@NotNull DBConnection db) {
         return outputList;
     }
 
+    /**
+     * Insert a new player or update the player's information.
+     *
+     * @param player The new player data.
+     * @throws SQLException Any error that occurs reading the SQLite data.
+     */
     public void insertOrUpdatePlayer(LoadedPlayer player) throws SQLException {
         String sql =
                 """
                     INSERT INTO `players` (`uuid`, `username`, `chunk_name`, `last_online_time`)
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?)
                     ON CONFLICT(`key`) DO UPDATE SET
                         `username`=excluded.`username`,
                         `chunk_name`=excluded.`chunk_name`,
@@ -218,10 +249,25 @@ public record DBInterface(@NotNull DBConnection db) {
         }
     }
 
+    /**
+     * Enable or disable a particular permission.
+     *
+     * @param permissionKey The permission chunk, target, and flag name.
+     * @param enabled {@code true} to enable the flag, or {@code false} to disable.
+     */
     public void setPermission(@NotNull PermissionKey permissionKey, boolean enabled) {
         // TODO: REMOVE EXISTING PERMISSION IF EXISTS.
         //       ADD NEW PERMISSION.
     }
+
+    /**
+     * Clear the given permission (revert to default).
+     *
+     * @param permissionKey The permission chunk, target, and flag name.
+     */
+    public void clearPermission(@NotNull PermissionKey permissionKey) {}
+
+    // -- HELPERS -- //
 
     /**
      * Retrieve and parse a UUID from the provided result set with the given column name.
