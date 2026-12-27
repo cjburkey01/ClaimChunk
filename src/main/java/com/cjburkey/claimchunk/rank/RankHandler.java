@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.rank;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.data.JsonConfig;
 
 import org.bukkit.entity.Player;
@@ -33,9 +33,9 @@ public class RankHandler {
         try {
             ranks.reloadData();
         } catch (Exception e) {
-            Utils.err("There was an error reading rank data!");
-            Utils.err("This means ranks WILL NOT WORK!");
-            Utils.err("Error: \"%s\"", e.getMessage());
+            CCLog.error("There was an error reading rank data!");
+            CCLog.error("This means ranks WILL NOT WORK!");
+            CCLog.error("Error: \"%s\"", e.getMessage());
         }
         for (Rank rank : ranks) {
             if (rank.claims < 1) rank.claims = 1;
@@ -50,12 +50,12 @@ public class RankHandler {
             // Save with the info header comment
             ranks.saveData(RANK_FILE_HELP);
         } catch (Exception e) {
-            Utils.err("Failed to save rank data!");
-            Utils.err("This means ranks WILL BE DELETED!!!");
-            Utils.err("Error:");
+            CCLog.error("Failed to save rank data!");
+            CCLog.error("This means ranks WILL BE DELETED!!!");
+            CCLog.error("Error:");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
-            Utils.err("Current rank print: \"\"", ranks.toString());
+            CCLog.error("Current rank print: \"\"", ranks.toString());
         }
     }
 

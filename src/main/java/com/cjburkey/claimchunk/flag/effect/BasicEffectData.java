@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.flag.effect;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.flag.ConfigMapHelper;
 
 import org.jetbrains.annotations.NotNull;
@@ -42,7 +42,7 @@ public class BasicEffectData {
         } else if (whenStr.equalsIgnoreCase("disabled")) {
             whenEnabled = false;
         } else {
-            Utils.err("Invalid option for \"when\" (\"%s\") while parsing flag effects", whenStr);
+            CCLog.error("Invalid option for \"when\" (\"%s\") while parsing flag effects", whenStr);
             return null;
         }
 

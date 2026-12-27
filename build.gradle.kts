@@ -1,5 +1,4 @@
 import org.apache.tools.ant.filters.ReplaceTokens
-import de.undercouch.gradle.tasks.download.Download
 
 plugins {
     java
@@ -19,11 +18,7 @@ object Consts {
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
     const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
-
-    // Only used if you run `gradlew installSpigot`
-    const val SPIGOT_BUILD_TOOLS_URL
-        = "https://hub.spigotmc.org/jenkins/job/BuildTools/lastSuccessfulBuild/artifact/target/BuildTools.jar"
-    const val SPIGOT_REV = "26.1"
+    const val BOOTSTRAP_CLASS = "com.cjburkey.claimchunk.ClaimChunkBootstrap"
 
     // Directories
     const val TEST_SERVER_DIR = "run"
@@ -34,16 +29,15 @@ object Consts {
     const val README_OUT = "README.md"
 }
 
-val SPIGOT_VERSION = libs.spigot.api.get().version;
 // Tokens to replace within files
 val replaceTokens = mapOf(
     "tokens" to mapOf(
         "PLUGIN_VERSION"    to Consts.THIS_VERSION,
         "JAVA_VERSION"      to Consts.JAVA_VERSION.toString(),
         "MAIN_CLASS"        to Consts.MAIN_CLASS,
+        "BOOTSTRAP_CLASS"   to Consts.BOOTSTRAP_CLASS,
         "PLUGIN_NAME"       to Consts.PLUGIN_NAME,
         "LIVE_VERSION"      to Consts.LIVE_VERSION,
-        "SPIGOT_VERSION"    to SPIGOT_VERSION?.substring(0, SPIGOT_VERSION.indexOf("-").or(0)),
         "LATEST_MC_VERSION" to Consts.LATEST_MC_VERSION
     )
 )
@@ -104,8 +98,9 @@ tasks {
             exclude(dependency("org.slf4j:slf4j-api"))
             exclude(dependency("org.slf4j:slf4j-simple"))
             exclude(dependency("org.apache.log4j:"))
-            exclude(dependency("org.xerial:sqlite-jdbc"))
             exclude(dependency("org.jetbrains:annotations"))
+            // No need to shade this driver as Paper provides it
+            exclude(dependency("org.xerial:sqlite-jdbc"))
 
         }
 
@@ -193,44 +188,6 @@ tasks {
         }
     }
 
-    // Clear out old Spigot versions from test server directory
-    register<Delete>("deleteOldSpigotInstalls") {
-        description = "Deletes (any) old Spigot server jars from the test server directory"
-
-        delete(fileTree(mainDir.dir(Consts.TEST_SERVER_DIR)).include("spigot-*.jar"))
-    }
-
-    register<Download>("downloadSpigotBuildTools") {
-        description = "Downloads the latest version of the Spigot BuildTools into TEST_SERVER_DIR/TEMP"
-
-        src(Consts.SPIGOT_BUILD_TOOLS_URL)
-        dest(mainDir.dir(Consts.TEST_SERVER_DIR).dir("TEMP").file("BuildTools.jar"))
-        overwrite(true)
-    }
-
-    // Download and run Spigot BuildTools to generate a Spigot server jar in the spigot `testServerDir`
-    register<JavaExec>("installSpigot") {
-        description = "Downloads and executes the Spigot build tools to generate a server jar in the test server directory."
-
-        // Delete old Spigot jar(s) and download BuildTools first
-        dependsOn("deleteOldSpigotInstalls", "downloadSpigotBuildTools")
-
-        val testServerDir = mainDir.dir(Consts.TEST_SERVER_DIR)
-        val tmpDir = testServerDir.dir("TEMP")
-        val tmpServerJar = tmpDir.file("spigot-${Consts.SPIGOT_REV}.jar")
-
-        // Run the build tools jar (the manifest main class)
-        mainClass.set("-jar")
-        workingDir(tmpDir)
-        args("BuildTools.jar", "--nogui", "--rev", Consts.SPIGOT_REV)
-
-        doLast {
-            println("Cleaning up Spigot build")
-            tmpServerJar.asFile.copyTo(testServerDir.file("spigot-${Consts.SPIGOT_REV}.jar").asFile, true)
-            tmpDir.asFile.deleteRecursively()
-        }
-    }
-
     // Copy from the libs dir to the plugins directory in the testServerDir
     register<Copy>("copyClaimChunkToPluginsDir") {
         dependsOn("copyClaimChunkToOutputDir")
@@ -295,7 +252,9 @@ repositories {
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
     maven("https://maven.enginehub.org/repo/")
     maven("https://repo.mikeprimm.com")
-    maven("https://papermc.io/repo/repository/maven-public/")
+    // I think this is unused?
+//    maven("https://papermc.io/repo/repository/maven-public/")
+    maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
     maven("https://eldonexus.de/repository/maven-public")
     maven("https://hub.spigotmc.org/nexus/content/groups/public/")
@@ -306,11 +265,12 @@ repositories {
 dependencies {
     // Things needed to compile the plugin
     compileOnly(libs.jetbrains.annotations)
-    compileOnly(libs.spigot.api)
+    compileOnly(libs.paper.api)
     compileOnly(libs.vault.api)
     compileOnly(libs.worldedit.core)
     compileOnly(libs.worldguard.bukkit)
     compileOnly(libs.placeholder.api)
+    compileOnly(libs.log4j.core)
     compileOnly(libs.lwcx)
 
     // We need these during runtime!

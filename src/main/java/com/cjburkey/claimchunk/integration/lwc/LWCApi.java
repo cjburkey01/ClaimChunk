@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.integration.lwc;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.griefcraft.lwc.LWC;
 import com.griefcraft.model.Protection;
 
@@ -24,7 +24,7 @@ public final class LWCApi {
         int endX = startX + 15;
         int endY = chunk.getWorld().getMaxHeight();
         int endZ = startZ + 15;
-        Utils.debug(
+        CCLog.debug(
                 "Checking for LWC protections between %s,%s,%s and %s,%s,%s",
                 startX, startY, startZ, endX, endY, endZ);
 

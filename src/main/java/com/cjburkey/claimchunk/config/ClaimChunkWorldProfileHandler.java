@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.config;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.config.access.Accesses;
 import com.cjburkey.claimchunk.config.access.BlockAccess;
 import com.cjburkey.claimchunk.config.access.EntityAccess;
@@ -108,7 +108,7 @@ public class ClaimChunkWorldProfileHandler {
                     ClaimChunkWorldProfile profile =
                             defaultProfile == null ? getDefaultProfile() : defaultProfile;
                     if (defaultProfile != null) {
-                        Utils.debug("Using converted world profile for world \"%s\"", worldName);
+                        CCLog.debug("Using converted world profile for world \"%s\"", worldName);
                     }
                     profile.toCCConfig(cfg.config());
 
@@ -119,14 +119,14 @@ public class ClaimChunkWorldProfileHandler {
                                 (input, ncgf) -> {
                                     List<CCConfigParseError> errors = parser.parse(ncgf, input);
                                     for (CCConfigParseError error : errors) {
-                                        Utils.err("Error parsing file \"%s\"", file.getPath());
-                                        Utils.err("Description: %s", error);
+                                        CCLog.error("Error parsing file \"%s\"", file.getPath());
+                                        CCLog.error("Description: %s", error);
                                     }
                                 })) {
-                            Utils.debug("Loaded world config file \"%s\"", file.getPath());
+                            CCLog.debug("Loaded world config file \"%s\"", file.getPath());
                         } else {
                             canReformat = false;
-                            Utils.err("Failed to load world config file \"%s\"", file.getPath());
+                            CCLog.error("Failed to load world config file \"%s\"", file.getPath());
                         }
                     }
 
@@ -162,11 +162,11 @@ public class ClaimChunkWorldProfileHandler {
         // Save the config to make sure that any new options will be loaded in
         boolean existed = cfg.file().exists();
         if (cfg.save(writer::serialize)) {
-            Utils.debug(
+            CCLog.debug(
                     "%s world config file \"%s\"",
                     (existed ? "Updated" : "Created"), cfg.file().getPath());
         } else {
-            Utils.err("Failed to save world config file at \"%s\"", cfg.file().getPath());
+            CCLog.error("Failed to save world config file at \"%s\"", cfg.file().getPath());
         }
     }
 

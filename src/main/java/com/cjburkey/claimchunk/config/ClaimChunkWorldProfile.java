@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.config;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.config.access.Accesses;
 import com.cjburkey.claimchunk.config.access.BlockAccess;
 import com.cjburkey.claimchunk.config.access.EntityAccess;
@@ -204,7 +204,7 @@ public class ClaimChunkWorldProfile {
 
         // If there is no default, then there should be a console error and assume a value of allow
         if (access == null) {
-            Utils.err(
+            CCLog.error(
                     "Entity \"%s\" doesn't have a specific protection profile for world \"%s\" for"
                             + " %s chunks and a default could not be found!",
                     entityType, worldName, isClaimed ? "claimed" : "unclaimed");
@@ -263,7 +263,7 @@ public class ClaimChunkWorldProfile {
 
         // If there is no default, then there should be a console error and assume a value of allow
         if (access == null) {
-            Utils.err(
+            CCLog.error(
                     "Block \"%s\" doesn't have a specific protection profile for world \"%s\" for"
                             + " %s chunks and a default could not be found!",
                     blockType, worldName, isClaimed ? "claimed" : "unclaimed");
@@ -313,7 +313,7 @@ public class ClaimChunkWorldProfile {
                         try {
                             finishedSet.add(Type.valueOf(enumType, listedType));
                         } catch (Exception e) {
-                            Utils.err("Failed to get %s by name \"%s\"", debugName, listedType);
+                            CCLog.error("Failed to get %s by name \"%s\"", debugName, listedType);
                         }
                     }
 
@@ -418,7 +418,7 @@ public class ClaimChunkWorldProfile {
                 // Check if the given value wasn't a valid class either
                 if (classMembers == null) {
                     // This wasn't a particular entity/block or class
-                    Utils.err(
+                    CCLog.error(
                             "Invalid %s type or class: \"%s\" in world config from \"%s\"",
                             debugVal, strType, key);
                     return;
@@ -443,7 +443,7 @@ public class ClaimChunkWorldProfile {
                 .map(cmd -> {
                     PluginCommand pluginCmd = Bukkit.getPluginCommand(cmd);
                     if (pluginCmd == null) {
-                        Utils.err("Invalid command \"%s\" in ClaimChunk blocked commands", cmd);
+                        CCLog.error("Invalid command \"%s\" in ClaimChunk blocked commands", cmd);
                     }
                     return pluginCmd;
                 })
@@ -572,7 +572,7 @@ public class ClaimChunkWorldProfile {
                 .map(blockType -> {
                     Material material = Material.getMaterial(blockType);
                     if (material == null) {
-                        Utils.warn(
+                        CCLog.warn(
                                 "Material type \"%s\" not found when loading from"
                                         + " preventAdjacent, this one will be removed!",
                                 blockType);

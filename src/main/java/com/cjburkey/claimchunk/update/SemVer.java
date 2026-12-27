@@ -1,6 +1,7 @@
 package com.cjburkey.claimchunk.update;
 
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Objects;
 
@@ -127,7 +128,7 @@ public record SemVer(int major, int minor, int patch, String marker) implements 
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         if (marker != null) return String.format("%s.%s.%s-%s", major, minor, patch, marker);
         return String.format("%s.%s.%s", major, minor, patch);
     }

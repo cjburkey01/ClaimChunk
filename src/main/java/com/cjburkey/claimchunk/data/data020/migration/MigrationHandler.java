@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data.data020.migration;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -29,17 +29,17 @@ public class MigrationHandler {
      */
     public static void performNecessaryMigrations(@NotNull Connection connection)
             throws SQLException {
-        Utils.log("Checking for database migrations to perform");
+        CCLog.info("Checking for database migrations to perform");
 
         // Loop over all migrations that need to happen
         int currentRevision = getDatabaseRevision(connection);
-        Utils.debug(
+        CCLog.debug(
                 "Current database revision: %s | Total number: %s",
                 currentRevision, migrations.length);
         for (int i = currentRevision; i < migrations.length; i++) {
-            Utils.log("Performing database migration #%s", i);
+            CCLog.info("Performing database migration #%s", i);
             if (!migrations[i].perform(connection)) {
-                Utils.err("Halting migration manager because an error occurred!");
+                CCLog.error("Halting migration manager because an error occurred!");
                 throw new SQLException("Failed to perform migration at index" + i);
             }
         }
@@ -55,7 +55,7 @@ public class MigrationHandler {
                             """)) {
                 updateRevisionStmt.setInt(1, migrations.length);
                 updateRevisionStmt.execute();
-                Utils.debug("Updated revision row in database");
+                CCLog.debug("Updated revision row in database");
             }
         }
     }

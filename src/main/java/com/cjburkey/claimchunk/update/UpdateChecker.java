@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.update;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -72,7 +72,7 @@ public class UpdateChecker {
             if (tag.isPresent()) {
                 return tag.get().getSemVer();
             }
-            Utils.warn("No release tags returned from GitHub? Trying again...");
+            CCLog.warn("No release tags returned from GitHub? Trying again...");
             attempts++;
         } while (attempts < 3);
 

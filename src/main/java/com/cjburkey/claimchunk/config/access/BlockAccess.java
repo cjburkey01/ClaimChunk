@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.config.access;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.config.ccconfig.CCConfig;
 import com.cjburkey.claimchunk.config.ccconfig.ICCConfigSerializable;
 
@@ -84,7 +84,7 @@ public class BlockAccess implements ICCConfigSerializable {
             // Update to the new format!
             toCCConfig(config, key);
 
-            Utils.log("Updated config from \"%s\" to \"%s\"", value, config.getStr(key));
+            CCLog.info("Updated config from \"%s\" to \"%s\"", value, config.getStr(key));
         } else {
             // Parse the new way by looping through each property in this value
             for (String prop : value.split("\\s+")) {
@@ -98,7 +98,7 @@ public class BlockAccess implements ICCConfigSerializable {
 
                 // Make sure there is a name and a value
                 if (split.length != 2) {
-                    Utils.err(
+                    CCLog.error(
                             "Failed to parse property \"%s\" from config file for key: \"%s\" from"
                                     + " string \"%s\"",
                             prop, key, value);

@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.config.ccconfig;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -143,7 +143,7 @@ public class CCConfig {
                 try {
                     listContents = matcher.group(1);
                 } catch (Exception e) {
-                    Utils.err(
+                    CCLog.error(
                             "Regex parsing error while parsing list \"%s\" for key \"%s\":",
                             rawCfgStr, key);
                     e.printStackTrace();
@@ -152,7 +152,7 @@ public class CCConfig {
 
             // Make sure the list was valid
             if (listContents == null) {
-                Utils.err("Failed to parse list \"%s\" for key \"%s\"", rawCfgStr, key);
+                CCLog.error("Failed to parse list \"%s\" for key \"%s\"", rawCfgStr, key);
                 return Collections.emptyList();
             }
 

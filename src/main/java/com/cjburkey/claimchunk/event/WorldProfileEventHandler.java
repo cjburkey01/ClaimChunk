@@ -1,5 +1,6 @@
 package com.cjburkey.claimchunk.event;
 
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.chunk.ChunkHandler;
@@ -863,7 +864,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
 
                     // Try to remove the block from the explosion list
                     if (!blockList.remove(block)) {
-                        Utils.err(
+                        CCLog.error(
                                 "Failed to remove block of type \"%s\" at %s,%s,%s in world %s",
                                 block.getType(),
                                 block.getLocation().getBlockX(),
@@ -903,7 +904,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
             // Get the spread profile (fire, water, lava, etc)
             SpreadProfile spreadProfile = spreadProfileGen.apply(profile);
             if (spreadProfile == null) {
-                Utils.err(
+                CCLog.error(
                         "Failed to get spread profile for block spread event from %s,%s,%s to"
                                 + " %s,%s,%s in %s.",
                         sourceBlock.getLocation().getBlockX(),
@@ -1008,7 +1009,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
         // Get the world for this profile
         World saplingWorld = sapling.getWorld();
         if (saplingWorld == null) {
-            Utils.warn("onSaplingGrow called when the sapling location's world is null?");
+            CCLog.warn("onSaplingGrow called when the sapling location's world is null?");
             return;
         }
         ClaimChunkWorldProfile profile =

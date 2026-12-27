@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.api.layer;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
 
 import org.jetbrains.annotations.NotNull;
@@ -67,13 +67,13 @@ public class ClaimChunkLayerHandler {
 
     /** Enables each layer. */
     public void onEnable() {
-        Utils.debug("Enabling ClaimChunk modular layer handler");
+        CCLog.debug("Enabling ClaimChunk modular layer handler");
         layerQueue.forEach(entry -> entry.onEnable(claimChunk));
     }
 
     /** Disables each layer. */
     public void onDisable() {
-        Utils.debug("Disabling ClaimChunk modular layer handler");
+        CCLog.debug("Disabling ClaimChunk modular layer handler");
         layerQueue.forEach(entry -> entry.layer.onDisable(claimChunk));
     }
 
@@ -91,7 +91,7 @@ public class ClaimChunkLayerHandler {
         void onEnable(@NotNull IClaimChunkPlugin claimChunk) {
             enabled = layer.onEnable(claimChunk);
             String name = layer.getClass().getSimpleName();
-            Utils.debug(enabled ? "Enabled layer %s" : "Layer %s not enabled", name);
+            CCLog.debug(enabled ? "Enabled layer %s" : "Layer %s not enabled", name);
         }
     }
 

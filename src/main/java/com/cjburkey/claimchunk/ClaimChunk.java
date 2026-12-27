@@ -50,7 +50,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
      * External quick access to the main ClaimChunk class.
      *
      * <p>A plugin can only exist in one instance on any given server so it's ok to have a static
-     * instance I think. We don't actually internally use this
+     * instance I think. We don't actually internally use this.
      */
     @Getter private static ClaimChunk instance;
 
@@ -135,12 +135,12 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Get the current plugin version
         version = SemVer.fromString(getDescription().getVersion());
         if (version.marker() != null) {
-            Utils.debug("Plugin version is nonstandard release %s", version);
+            CCLog.debug("Plugin version is nonstandard release %s", version);
         }
 
         // Load the config
         setupConfig();
-        Utils.debug("Config set up.");
+        CCLog.debug("Config set up.");
 
         // Load flags
         initializeFlags();
@@ -173,14 +173,14 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             // Enable WorldGuard support if possible
             if (WorldGuardHandler.init(this)) {
                 worldGuardRegisteredFlag = true;
-                Utils.log("WorldGuard support enabled.");
+                CCLog.info("WorldGuard support enabled.");
             } else {
-                Utils.log(
+                CCLog.info(
                         "WorldGuard support not enabled because the WorldGuard plugin was not"
                                 + " found.");
             }
         } else {
-            Utils.log("Skipped registering WorldGuard flag, it's already initialized");
+            CCLog.info("Skipped registering WorldGuard flag, it's already initialized");
         }
     }
 
@@ -207,11 +207,11 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
                 shouldLoadDefaults = config.getBoolean("basic.use_defaults", true);
                 customFlagConfig = config;
             } catch (IOException e) {
-                Utils.err("Failed to load custom flag configuration file!");
+                CCLog.error("Failed to load custom flag configuration file!");
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
             } catch (InvalidConfigurationException e) {
-                Utils.err("Failed to parse custom flag configuration file!");
+                CCLog.error("Failed to parse custom flag configuration file!");
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
             }
@@ -219,14 +219,14 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             try {
                 var _ = files.customFlagFile.createNewFile();
             } catch (IOException e) {
-                Utils.err("Failed to create empty custom flags file: %s", e.getMessage());
+                CCLog.error("Failed to create empty custom flags file: %s", e.getMessage());
             }
         }
 
         // Load the default flags from the jar
         InputStream defaultFlagsJar = getResource("default-flags.yml");
         if (defaultFlagsJar == null) {
-            Utils.err("Failed to locate the `default-flags.yml` resource in my jar file!");
+            CCLog.error("Failed to locate the `default-flags.yml` resource in my jar file!");
             return;
         }
         var defaultFlagsConfig = new YamlConfiguration();
@@ -234,12 +234,12 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         try {
             defaultFlagsConfig.load(new InputStreamReader(defaultFlagsJar));
         } catch (IOException e) {
-            Utils.err("Failed to load default-flags.yml resource: %s", e.getMessage());
+            CCLog.error("Failed to load default-flags.yml resource: %s", e.getMessage());
         } catch (InvalidConfigurationException e) {
-            Utils.err(
+            CCLog.error(
                     "Failed to parse built-in default-flags.yml file! THIS IS PROBABLY CJ'S"
                             + " FAULT!");
-            Utils.err("Enable debug setting in config.yml to see the error");
+            CCLog.error("Enable debug setting in config.yml to see the error");
             if (config.getDebugSpam()) {
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
@@ -249,17 +249,17 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         try {
             defaultFlagsConfig.save(files.defaultFlagsFile);
         } catch (IOException e) {
-            Utils.err("Failed to write default-flags.yml file: %s", e.getMessage());
+            CCLog.error("Failed to write default-flags.yml file: %s", e.getMessage());
         }
 
         // Load defaults first
         if (shouldLoadDefaults) {
             flagHandler.loadFromConfig(flagEffectTypeHandler, defaultFlagsConfig);
-            Utils.log("Loaded default flags");
+            CCLog.info("Loaded default flags");
         }
         if (customFlagConfig != null) {
             flagHandler.loadFromConfig(flagEffectTypeHandler, customFlagConfig);
-            Utils.log("Custom flags loaded");
+            CCLog.info("Custom flags loaded");
         }
     }
 
@@ -273,7 +273,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             metricsEnabledField.setAccessible(true);
             return metricsEnabledField.getBoolean(metricsBase);
         } catch (Exception e) {
-            Utils.warn(
+            CCLog.warn(
                     "Failed to detect whether user has bStats enabled globally: " + e.getMessage());
         }
 
@@ -285,7 +285,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     @Override
     public void onEnable() {
-
         // Enable each layer
         modularLayerHandler.onEnable();
 
@@ -310,7 +309,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // Add the economy prereq if it applies
         if (useEcon) {
             prereqHandlerLayer.getClaimPrereqChecker().prereqs.add(new EconPrereq());
-            Utils.debug("Added economy claiming prerequisite.");
+            CCLog.debug("Added economy claiming prerequisite.");
         }
 
         chunkHandler = new ChunkHandler(dataHandler, this);
@@ -328,36 +327,36 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         initMessages();
 
         // Initialize all the subcommands
-        setupNewCommands();
-        Utils.debug("Commands set up.");
+        //        setupNewCommands();
+        //        CCLog.debug("Commands set up.");
 
         // Register the event handlers we'll use
         setupEvents();
-        Utils.debug("Events set up.");
+        CCLog.debug("Events set up.");
 
         // Load the stored data
         try {
             dataHandler.load();
         } catch (Exception e) {
-            Utils.err("Failed to load the data handler, ClaimChunk will be disabled!");
-            Utils.err("Here is the error for reference:");
+            CCLog.error("Failed to load the data handler, ClaimChunk will be disabled!");
+            CCLog.error("Here is the error for reference:");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
             disable();
             return;
         }
-        Utils.debug("Loaded chunk data.");
+        CCLog.debug("Loaded chunk data.");
 
         // Load the rank file
         try {
             rankHandler.readFromDisk();
         } catch (Exception e) {
-            Utils.err("Failed to load ranks! No ranks will be loaded!");
-            Utils.err("Here is the error for reference:");
+            CCLog.error("Failed to load ranks! No ranks will be loaded!");
+            CCLog.error("Here is the error for reference:");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }
-        Utils.debug("Loaded rank data.");
+        CCLog.debug("Loaded rank data.");
 
         // If the server doesn't have a world named "world", we can remove it because we only used
         // it as a default during conversion.
@@ -367,17 +366,17 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         // Schedule the data saver
         scheduleDataSaver();
-        Utils.debug("Scheduled data saving.");
+        CCLog.debug("Scheduled data saving.");
 
         // Schedule the automatic unclaim task
         int check = config.getUnclaimCheckIntervalTicks();
         getServer()
                 .getScheduler()
                 .scheduleSyncRepeatingTask(this, this::handleAutoUnclaim, check, check);
-        Utils.debug("Scheduled unclaimed chunk checker.");
+        CCLog.debug("Scheduled unclaimed chunk checker.");
 
         // Done!
-        Utils.log("Initialization complete.");
+        CCLog.info("Initialization complete.");
     }
 
     private void initLayers() {
@@ -385,13 +384,13 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
         // Insert the prereq initialization layer.
         if (!modularLayerHandler.insertLayer(prereqHandlerLayer)) {
-            Utils.err("Failed to add prereqs layer (somehow?)");
+            CCLog.error("Failed to add prereqs layer (somehow?)");
         }
         if (!modularLayerHandler.insertLayer(placeholderLayer)) {
-            Utils.err("Failed to add placeholder layer (somehow?)");
+            CCLog.error("Failed to add placeholder layer (somehow?)");
         }
         if (!modularLayerHandler.insertLayer(lwcInitLayer)) {
-            Utils.err("Failed to add LWC layer (somehow?)");
+            CCLog.error("Failed to add LWC layer (somehow?)");
         }
     }
 
@@ -408,7 +407,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             try {
                 availableVersion = UpdateChecker.getLatestRelease("cjburkey01", "ClaimChunk");
             } catch (RuntimeException e) {
-                Utils.err("Failed to get latest version of ClaimChunk from GitHub");
+                CCLog.error("Failed to get latest version of ClaimChunk from GitHub");
                 return;
             }
 
@@ -416,17 +415,17 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
                 // If the latest available version is newer than the current plugin version, the
                 // server should be updated
                 updateAvailable = true;
-                Utils.log(
+                CCLog.info(
                         "An update for ClaimChunk is available! Your version: %s | Latest version:"
                                 + " %s",
                         version, availableVersion);
             } else {
-                Utils.log(
+                CCLog.info(
                         "You are using the latest version of ClaimChunk: %s (Online: %s)",
                         version, availableVersion);
             }
         } catch (Exception e) {
-            Utils.err("Failed to check for update");
+            CCLog.error("Failed to check for update");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }
@@ -439,15 +438,15 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
                 // Service ID obtained from https://bstats.org/what-is-my-plugin-id
                 Metrics metrics = new Metrics(this, 5179);
                 if (checkBStats(metrics)) {
-                    Utils.debug("Enabled anonymous metrics collection with bStats.");
+                    CCLog.debug("Enabled anonymous metrics collection with bStats.");
                 } else {
-                    Utils.debug("Anonymous metric collection is disabled in the bStats config.");
+                    CCLog.debug("Anonymous metric collection is disabled in the bStats config.");
                 }
             } catch (Exception e) {
-                Utils.err("Failed to initialize anonymous metrics collection: %s", e.getMessage());
+                CCLog.error("Failed to initialize anonymous metrics collection: %s", e.getMessage());
             }
         } else {
-            Utils.debug("Disabled anonymous metrics collection.");
+            CCLog.debug("Disabled anonymous metrics collection.");
         }
     }
 
@@ -459,7 +458,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             newDataHandlerRenameLater.loadPlayers();
             newDataHandlerRenameLater.loadGlobalPerms();
         } catch (SQLException e) {
-            Utils.err("Failed to initialize new database handler! This is fatal!");
+            CCLog.error("Failed to initialize new database handler! This is fatal!");
             throw new RuntimeException(e);
         }
 
@@ -472,19 +471,19 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             dataHandler = new SqLiteDataHandler(sqliteFile);
         }
 
-        Utils.debug("Using data handler \"%s\"", dataHandler.getClass().getName());
+        CCLog.debug("Using data handler \"%s\"", dataHandler.getClass().getName());
         try {
             // Initialize the data handler
             if (!dataHandler.getHasInit()) dataHandler.init();
             return true;
         } catch (Exception e) {
-            Utils.err(
+            CCLog.error(
                     "Failed to initialize data storage system \"%s\", disabling ClaimChunk.",
                     dataHandler.getClass().getName());
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
-            Utils.err("CLAIMCHUNK WILL NOT WORK WITHOUT A VALID DATA STORAGE SYSTEM!");
-            Utils.err(
+            CCLog.error("CLAIMCHUNK WILL NOT WORK WITHOUT A VALID DATA STORAGE SYSTEM!");
+            CCLog.error(
                     "Please double check your config and make sure it's set to the correct data"
                             + " information to ensure ClaimChunk can operate normally");
         }
@@ -497,7 +496,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             // Try to load the messages json file
             messages = V2JsonMessages.load(files.messagesFile);
         } catch (IOException e) {
-            Utils.err("Failed to load ClaimChunk/messages.json");
+            CCLog.error("Failed to load ClaimChunk/messages.json");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }
@@ -513,20 +512,20 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             // Try to set up the Vault economy
             if (economy.setupEconomy(this)) {
                 // It was successful
-                Utils.debug("Economy set up.");
+                CCLog.debug("Economy set up.");
 
                 // Display the money format as an economy debug
                 getServer()
                         .getScheduler()
                         .scheduleSyncDelayedTask(
                                 this,
-                                () -> Utils.debug("Money Format: %s", economy.format(99132.76d)),
+                                () -> CCLog.debug("Money Format: %s", economy.format(99132.76d)),
                                 0L); // Once everything is loaded.
                 return;
             }
 
             // Vault failed to initialize its economy.
-            Utils.err(
+            CCLog.error(
                     "The Vault economy could not be setup. Make sure that you have an economy"
                             + " plugin (like Essentials) installed. The economy feature has been"
                             + " disabled; chunk claiming and unclaiming will be free.");
@@ -534,7 +533,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         }
 
         // Something prevented the economy from being enabled.
-        Utils.log("Economy not enabled.");
+        CCLog.info("Economy not enabled.");
     }
 
     private void handleAutoUnclaim() {
@@ -567,7 +566,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
                                 getServer().getWorld(chunk.world()), chunk.x(), chunk.z());
                     }
 
-                    Utils.log(
+                    CCLog.info(
                             "Unclaimed all chunks of player \"%s\" (%s)",
                             player.lastIgn, player.player);
                 }
@@ -581,7 +580,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         } else {
             InputStream resourceStream = getResource("config.yml");
             if (resourceStream == null) {
-                Utils.err("Failed to get config.yml from ClaimChunk jar");
+                CCLog.error("Failed to get config.yml from ClaimChunk jar");
                 return;
             }
             // update config file
@@ -619,7 +618,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         getServer().getPluginManager().registerEvents(guiHandler, this);
     }
 
-    private void setupNewCommands() {
+    /*private void setupNewCommands() {
         // TODO: CONFIG THIS
         final String claimChunkCommandName = "chunk";
         final String[] claimChunkCommandAliases = new String[0];
@@ -630,7 +629,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         // An archaic class controlling a shit-ton of shit. Needs to be cleaned up during the API
         // change :/
         mainHandler = new MainHandler(this);
-    }
+    }*/
 
     private void scheduleDataSaver() {
         // From minutes, calculate after how long in ticks to save data.
@@ -655,7 +654,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         } catch (Exception e) {
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
-            Utils.err("Couldn't reload data: \"%s\"", e.getMessage());
+            CCLog.error("Couldn't reload data: \"%s\"", e.getMessage());
         }
     }
 
@@ -677,20 +676,6 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
     public boolean isUpdateAvailable() {
         return availableVersion != null && updateAvailable;
-    }
-
-    @SuppressWarnings("unused")
-    public void overrideDataHandler(IClaimChunkDataHandler dataHandler)
-            throws DataHandlerAlreadySetException {
-        // Don't allow plugins to override a data handler if it's already set
-        // The data handler must be set before ClaimChunk's onEnable is called (onLoad is good)
-        if (this.dataHandler != null) {
-            throw new DataHandlerAlreadySetException(
-                    dataHandler.getClass().getName(), this.dataHandler.getClass().getName());
-        }
-
-        // Update the data handler
-        this.dataHandler = dataHandler;
     }
 
     @Override
@@ -720,13 +705,13 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
             try {
                 // Save all the data
                 dataHandler.save();
-                Utils.debug("Saved data.");
+                CCLog.debug("Saved data.");
 
                 // Cleanup the data handler
                 dataHandler.exit();
-                Utils.debug("Cleaned up.");
+                CCLog.debug("Cleaned up.");
             } catch (Exception e) {
-                Utils.err("Failed to clean up data handler!");
+                CCLog.error("Failed to clean up data handler!");
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
             }
@@ -748,7 +733,7 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
         messages = null;
         mainHandler = null;
 
-        Utils.log("Finished disable.");
+        CCLog.info("Finished disable.");
     }
 
     public static class DataHandlerAlreadySetException extends Exception {

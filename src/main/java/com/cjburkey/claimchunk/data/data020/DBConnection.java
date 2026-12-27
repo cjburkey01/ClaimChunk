@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data.data020;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.data.data020.migration.MigrationHandler;
 
 import org.jetbrains.annotations.NotNull;
@@ -42,7 +42,7 @@ public class DBConnection {
                 dbConnection.close();
             }
         } catch (Exception e) {
-            Utils.err("Failed to close SQLite database connection! %s", e.getMessage());
+            CCLog.error("Failed to close SQLite database connection! %s", e.getMessage());
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }
@@ -76,7 +76,7 @@ public class DBConnection {
         try {
             return getConnection();
         } catch (SQLException e) {
-            Utils.err("Exception getting connection!");
+            CCLog.error("Exception getting connection!");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         } catch (IllegalArgumentException _) {

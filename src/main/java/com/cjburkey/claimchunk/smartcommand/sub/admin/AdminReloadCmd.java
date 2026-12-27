@@ -1,9 +1,8 @@
 package com.cjburkey.claimchunk.smartcommand.sub.admin;
 
 import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
-
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.smartcommand.CCSubCommand;
 
 import org.bukkit.command.CommandSender;
@@ -37,7 +36,7 @@ public class AdminReloadCmd extends CCSubCommand {
         claimChunk.onDisable();
         claimChunk.onLoad();
         claimChunk.onEnable();
-        Utils.log("Performing reload! See you on the other side!");
+        CCLog.info("Performing reload! See you on the other side!");
         messageChat(executor, claimChunk.getMessages().reloadComplete);
         return true;
     }

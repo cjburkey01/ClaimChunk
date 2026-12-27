@@ -1,5 +1,6 @@
 package com.cjburkey.claimchunk.smartcommand;
 
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
 
@@ -89,7 +90,7 @@ public class CCBukkitCommand extends BukkitCommand {
                 }
             }
         } catch (Exception e) {
-            Utils.err(
+            CCLog.error(
                     "Failed to unregister command! If you are reloading, updates to permissions"
                             + " won't appear until a server reboot.");
             if (Utils.getDebugEnableOverride()) {
@@ -108,14 +109,14 @@ public class CCBukkitCommand extends BukkitCommand {
             CommandMap commandMap = (CommandMap) bukkitCommandMap.get(claimChunk.getServer());
 
             if (!commandMap.register(getName(), this)) {
-                Utils.err("Failed to register the main ClaimChunk command!!");
-                Utils.err(
+                CCLog.error("Failed to register the main ClaimChunk command!!");
+                CCLog.error(
                         "Unless you're reloading ClaimChunk via `/chunk admin reload`, there may be"
                                 + " an error!");
             }
         } catch (IllegalAccessException | NoSuchFieldException e) {
-            Utils.err("ERROR FINDING BUKKIT COMMAND MAP USING REFLECTION!!");
-            Utils.err("This is a slightly very big problem!!");
+            CCLog.error("ERROR FINDING BUKKIT COMMAND MAP USING REFLECTION!!");
+            CCLog.error("This is a slightly very big problem!!");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }

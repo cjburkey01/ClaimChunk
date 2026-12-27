@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.layer;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
 import com.cjburkey.claimchunk.api.layer.IClaimChunkLayer;
 import com.cjburkey.claimchunk.service.prereq.PrereqChecker;
@@ -41,7 +41,7 @@ public class PrereqsInitLayer implements IClaimChunkLayer {
     // Clear the prereqs when the plugin is disabled
     @Override
     public void onDisable(IClaimChunkPlugin claimChunk) {
-        Utils.debug("Clearing prerequisites");
+        CCLog.debug("Clearing prerequisites");
         claimPrereqChecker.prereqs.clear();
     }
 

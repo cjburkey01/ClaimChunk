@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.service.prereq.claim;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -94,7 +94,7 @@ public class EconPrereq implements IClaimPrereq {
 
             if (!data.claimChunk.getEconomy().buy(data.playerId, cost)) {
                 // Error check
-                Utils.err(
+                CCLog.error(
                         "Failed to buy chunk (%s, %s) in world %s for player %s",
                         data.chunk.getX(),
                         data.chunk.getZ(),

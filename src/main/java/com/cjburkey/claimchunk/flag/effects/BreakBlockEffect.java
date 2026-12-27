@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.flag.effects;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.flag.effect.BasicEffectData;
 import com.cjburkey.claimchunk.flag.effect.FlagEffectType;
 
@@ -27,11 +27,11 @@ public class BreakBlockEffect extends FlagEffectType {
     public void addDataForFlag(@NotNull String flagName, @NotNull Map<?, ?> effectConfigSection) {
         var effectData = BreakEffectData.readFromEffectConfig(effectConfigSection);
         if (effectData == null) {
-            Utils.debug("Skipping flag data \"%s\" because of parsing error", flagName);
+            CCLog.debug("Skipping flag data \"%s\" because of parsing error", flagName);
             return;
         }
         flagEffects.computeIfAbsent(flagName, _ -> new ArrayList<>()).add(effectData);
-        Utils.debug("Added block break effect for flag \"%s\"", flagName);
+        CCLog.debug("Added block break effect for flag \"%s\"", flagName);
     }
 
     @Override

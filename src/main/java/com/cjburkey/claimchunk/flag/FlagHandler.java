@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.flag;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.flag.effect.FlagEffectTypeHandler;
 
 import org.bukkit.configuration.Configuration;
@@ -20,15 +20,15 @@ public class FlagHandler {
             @NotNull FlagEffectTypeHandler flagEffectTypeHandler, @NotNull Configuration config) {
         var flagsSection = config.getConfigurationSection("flags");
         if (flagsSection == null) {
-            Utils.warn("Flag file has no `flags:` section");
+            CCLog.warn("Flag file has no `flags:` section");
             return;
         }
 
         // Load each flag's section
         for (String flagName : flagsSection.getKeys(false)) {
-            Utils.debug("Loading flag \"%s\"", flagName);
+            CCLog.debug("Loading flag \"%s\"", flagName);
             if (flags.containsKey(flagName)) {
-                Utils.log(
+                CCLog.info(
                         "Unsetting default flag \"%s\" as it appears in the custom-flags.yml",
                         flagName);
                 flagEffectTypeHandler.removeFlagDataFromEffects(flagName);
@@ -39,7 +39,7 @@ public class FlagHandler {
             // Basic flag data
             var flagSection = flagsSection.getConfigurationSection(flagName);
             if (flagSection == null) {
-                Utils.err(
+                CCLog.error(
                         "Error: flags.%s doesn't exist as a section? Ensure the syntax matches what"
                                 + " is shown in /plugins/ClaimChunk/flags/default-flags.yml",
                         flagName);
@@ -51,19 +51,19 @@ public class FlagHandler {
             // Load each effect for this flag
             var effectMaps = flagSection.getMapList("effects");
             if (effectMaps.isEmpty()) {
-                Utils.err("Error: flags.%s.effects is empty or missing!", flagName);
+                CCLog.error("Error: flags.%s.effects is empty or missing!", flagName);
                 continue;
             }
             for (var effectMap : effectMaps) {
                 // Check which type this effect is
                 var effectTypeStr = ConfigMapHelper.getStr(effectMap, "type");
                 if (effectTypeStr == null) {
-                    Utils.err("Missing effect type for flag \"%s\"", flagName);
+                    CCLog.error("Missing effect type for flag \"%s\"", flagName);
                     continue;
                 }
                 var effectType = flagEffectTypeHandler.getFlagEffectType(effectTypeStr);
                 if (effectType == null) {
-                    Utils.err(
+                    CCLog.error(
                             "Unknown effect type \"%s\" for flag \"%s\"", effectTypeStr, flagName);
                     continue;
                 }

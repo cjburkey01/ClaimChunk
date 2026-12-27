@@ -1,5 +1,6 @@
 package com.cjburkey.claimchunk.cmd;
 
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Econ;
 import com.cjburkey.claimchunk.Utils;
@@ -45,8 +46,8 @@ public final class MainHandler {
         try {
             particle = Particle.valueOf(particleStr);
         } catch (Exception e) {
-            Utils.err("Invalid particle effect: %s", particleStr);
-            Utils.err(
+            CCLog.error("Invalid particle effect: %s", particleStr);
+            CCLog.error(
                     "You can see /plugins/ClaimChunk/ValidParticleEffects.txt for a complete"
                             + " list.");
             return;
@@ -142,7 +143,7 @@ public final class MainHandler {
 
                             // Error check, though it *shouldn't* occur
                             if (pos == null) {
-                                Utils.err(
+                                CCLog.error(
                                         "Failed to claim chunk (%s, %s) in world %s for player %s."
                                                 + " The data handler returned a null position?",
                                         loc.getX(),
@@ -203,7 +204,7 @@ public final class MainHandler {
             ChunkHandler ch = claimChunk.getChunkHandler();
             World w = Bukkit.getWorld(world);
             if (w == null) {
-                Utils.err("Failed to locate world %s", world);
+                CCLog.error("Failed to locate world %s", world);
                 return false;
             }
             if (!ch.isClaimed(w, x, z)) {
@@ -251,7 +252,7 @@ public final class MainHandler {
             }
             return true;
         } catch (Exception e) {
-            Utils.err(
+            CCLog.error(
                     "Failed to unclaim chunk for player %s at %s,%s in %s",
                     p.getDisplayName(), x, z, world);
             //noinspection CallToPrintStackTrace
@@ -512,7 +513,7 @@ public final class MainHandler {
         // Error check (it should never happen)
         if (newChunk == null) {
             Utils.toPlayer(giver, claimChunk.getMessages().giveError);
-            Utils.err(
+            CCLog.error(
                     "Failed to give %s the chunk (%s, %s) in world %s from player %s",
                     newOwner,
                     chunk.getX(),

@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.layer;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
 import com.cjburkey.claimchunk.api.layer.IClaimChunkLayer;
 import com.cjburkey.claimchunk.integration.lwc.LWCHandler;
@@ -11,17 +11,17 @@ public class LWCInitLayer implements IClaimChunkLayer {
     @Override
     public boolean onEnable(IClaimChunkPlugin claimChunk) {
         if (LWCHandler.initLWC(claimChunk)) {
-            Utils.log("Added LWC module");
+            CCLog.info("Added LWC module");
             // Make sure players' claims don't contain any other players' LWC-protected blocks or
             // entities, assuming LWC is present and that config option is enabled
             if (LWCHandler.getLwcPresent()
                     && claimChunk
                             .getConfigHandler()
                             .getPreventClaimsWithOtherPlayerLWCProtections()) {
-                Utils.log(
+                CCLog.info(
                         "Enabling prevention of claiming chunks with any LWC protections created by"
                                 + " any player other than the executing player.");
-                Utils.log(
+                CCLog.info(
                         "I haven't tested, but this option may be somewhat slow, as it makes a"
                                 + " database call to find any protected blocks");
                 claimChunk
@@ -32,7 +32,7 @@ public class LWCInitLayer implements IClaimChunkLayer {
             }
             return true;
         } else {
-            Utils.log("LWC not installed, skipping integration");
+            CCLog.info("LWC not installed, skipping integration");
         }
         return false;
     }
@@ -40,7 +40,7 @@ public class LWCInitLayer implements IClaimChunkLayer {
     @Override
     public void onDisable(IClaimChunkPlugin claimChunk) {
         if (LWCHandler.removeLwcModules((ClaimChunk) claimChunk)) {
-            Utils.log("Removed LWC module");
+            CCLog.info("Removed LWC module");
         }
     }
 

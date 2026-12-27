@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.layer;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
 import com.cjburkey.claimchunk.api.layer.IClaimChunkLayer;
 import com.cjburkey.claimchunk.placeholder.ClaimChunkPlaceholders;
@@ -20,19 +20,19 @@ public class PlaceholderInitLayer implements IClaimChunkLayer {
                 placeholders = new ClaimChunkPlaceholders(claimChunk);
                 // Finally, register them
                 if (placeholders.register()) {
-                    Utils.log("Successfully enabled the ClaimChunk PlaceholderAPI expansion!");
+                    CCLog.info("Successfully enabled the ClaimChunk PlaceholderAPI expansion!");
                     return true;
                 } else {
-                    Utils.err("PlaceholderAPI is present but setting up the API failed!");
+                    CCLog.error("PlaceholderAPI is present but setting up the API failed!");
                 }
             } else {
-                Utils.log("PlaceholderAPI not found, not loading API.");
+                CCLog.info("PlaceholderAPI not found, not loading API.");
             }
         } catch (Exception e) {
-            Utils.err(
+            CCLog.error(
                     "An error occurred while trying to enable the PlaceholderAPI expansion for"
                             + " claimchunk placeholders!");
-            Utils.err("Here is the error for reference:");
+            CCLog.error("Here is the error for reference:");
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }

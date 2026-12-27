@@ -1,5 +1,6 @@
 package com.cjburkey.claimchunk.i18n;
 
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.config.access.BlockAccess;
@@ -357,7 +358,7 @@ public final class V2JsonMessages {
 
         // Send the message
         if (msg == null) {
-            Utils.err("Unknown message to send to player after entity event");
+            CCLog.error("Unknown message to send to player after entity event");
         } else {
             Utils.toPlayer(
                     player,
@@ -401,7 +402,7 @@ public final class V2JsonMessages {
 
         // Send the message
         if (msg == null) {
-            Utils.err("Unknown message to send to player after block event");
+            CCLog.error("Unknown message to send to player after block event");
         } else {
             if (ownerName != null) {
                 msg = msg.replace("%%OWNER%%", ownerName);
@@ -474,18 +475,18 @@ public final class V2JsonMessages {
         if (file.exists()) {
             try (BufferedReader bufferedReader = Files.newBufferedReader(file.toPath())) {
                 messages = getGson().fromJson(bufferedReader, V2JsonMessages.class);
-                Utils.log("Loaded messages from messages.json");
+                CCLog.info("Loaded messages from messages.json");
             } catch (Exception e) {
-                Utils.err("Failed to load messages.json file!");
-                Utils.err("This is probably a problem!!");
-                Utils.err("Here's the error report:");
+                CCLog.error("Failed to load messages.json file!");
+                CCLog.error("This is probably a problem!!");
+                CCLog.error("Here's the error report:");
                 e.printStackTrace();
 
                 // Don't overwrite users' files if they don't parse correctly, that's mean.
                 overwrite = false;
             }
         } else {
-            Utils.log("Creating new messages.json");
+            CCLog.info("Creating new messages.json");
         }
 
         if (overwrite) {

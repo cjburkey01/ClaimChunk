@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.flag.effect;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,9 +29,9 @@ public class FlagEffectTypeHandler {
             var existingEffectType =
                     this.flagEffectTypes.putIfAbsent(flagEffectType.effectTypeName, flagEffectType);
             if (existingEffectType == null) {
-                Utils.debug("Registered flag effect \"%s\"", flagEffectType.effectTypeName);
+                CCLog.debug("Registered flag effect \"%s\"", flagEffectType.effectTypeName);
             } else {
-                Utils.warn(
+                CCLog.warn(
                         "Flag effect type \"%s\" is already registered by class \"%s\", class"
                                 + " trying to register: \"%s\"",
                         flagEffectType.effectTypeName,

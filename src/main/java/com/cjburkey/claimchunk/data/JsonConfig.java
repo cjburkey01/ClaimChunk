@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
@@ -39,11 +39,11 @@ public class JsonConfig<T> implements Iterable<T> {
             return;
         }
         if (!file.getParentFile().exists() && !file.getParentFile().mkdirs()) {
-            Utils.err("Failed to create parent directory for file: %s", file.getAbsolutePath());
+            CCLog.error("Failed to create parent directory for file: %s", file.getAbsolutePath());
             return;
         }
         if (file.exists() && !file.delete()) {
-            Utils.err("Failed to clear old offline JSON data in file: %s", file.getAbsolutePath());
+            CCLog.error("Failed to clear old offline JSON data in file: %s", file.getAbsolutePath());
             return;
         }
         try (FileWriter writer = new FileWriter(file)) {

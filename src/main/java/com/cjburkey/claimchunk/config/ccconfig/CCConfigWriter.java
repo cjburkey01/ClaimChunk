@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.config.ccconfig;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -82,7 +82,7 @@ public final class CCConfigWriter {
                 // Get the key of the property
                 final NSKey propKey = new NSKey(prop.getKey());
                 if (propKey.key == null) {
-                    Utils.err("Invalid key: \"%s\"", prop.getKey());
+                    CCLog.error("Invalid key: \"%s\"", prop.getKey());
                     continue;
                 }
 

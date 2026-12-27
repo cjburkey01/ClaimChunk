@@ -1,0 +1,17 @@
+# TODOs for ClaimChunk release 0.2.0
+- [ ] Switch to new command api
+- [ ] Add all current flags to the default flags file and create necessary effects & their event handlers.
+    - [ ] break
+    - [ ] place
+    - [ ] doors
+    - [ ] redstone
+    - [ ] interactVehicles
+    - [ ] interactEntities
+    - [ ] interactBlocks
+    - [ ] useContainers
+- [ ] Switch particles over to the newer Paper particle API.
+- [ ] Switch to the new Dialog system instead of inventory-based GUI.
+    - [x] Switch to Paper plugin system to register dialog.
+- [ ] Add data conversion from ClaimChunk 0.1.0.
+    - [ ] Chunks & players. 
+    - [ ] If a player has enabled an access flag for all their chunks, assume it's a global flag. Otherwise, just copy it over to per-chunk flag.

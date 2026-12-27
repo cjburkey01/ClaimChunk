@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data.data020;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.chunk.ChunkPos;
 
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +31,7 @@ public record DBInterface(@NotNull DBConnection db) {
             @NotNull ChunkPos startPos, @NotNull ChunkPos endPosInc) throws SQLException {
         var outputMap = new HashMap<ChunkPos, UUID>();
         if (!startPos.world().equals(endPosInc.world())) {
-            Utils.err(
+            CCLog.error(
                     "ChunkPos worlds passed to retrieveClaimedChunksInRange do not match! %s to %s",
                     startPos.world(), endPosInc.world());
             return outputMap;
@@ -120,7 +120,8 @@ public record DBInterface(@NotNull DBConnection db) {
     }
 
     /**
-     * Retrieve all permissions set by players that target all other players in all of the owner's chunks (by default).
+     * Retrieve all permissions set by players that target all other players in all of the owner's
+     * chunks (by default).
      *
      * @return Non-null list of players.
      * @throws SQLException Any error that occurs reading the SQLite data.
@@ -149,7 +150,8 @@ public record DBInterface(@NotNull DBConnection db) {
     }
 
     /**
-     * Retrieve all permissions assigned by other players to the target player that apply to all the owning players' chunks.
+     * Retrieve all permissions assigned by other players to the target player that apply to all the
+     * owning players' chunks.
      *
      * @param targetPlayerUuid The UUID of the target.
      * @return Non-null list of permissions.
@@ -184,7 +186,8 @@ public record DBInterface(@NotNull DBConnection db) {
     }
 
     /**
-     * Retrieve all permissions related to the given chunk. This will include permissions set by the owner targeting all players as well as targeting particular players.
+     * Retrieve all permissions related to the given chunk. This will include permissions set by the
+     * owner targeting all players as well as targeting particular players.
      *
      * @param chunkPos The chunk.
      * @return Non-null list of permissions.
@@ -286,7 +289,7 @@ public record DBInterface(@NotNull DBConnection db) {
         try {
             return UUID.fromString(uuidStr);
         } catch (Exception e) {
-            Utils.err("Failed to parse UUID \"%s\"", uuidStr);
+            CCLog.error("Failed to parse UUID \"%s\"", uuidStr);
         }
         return null;
     }

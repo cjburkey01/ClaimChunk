@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.integration.lwc;
 
 import com.cjburkey.claimchunk.ClaimChunk;
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.griefcraft.lwc.LWC;
 import com.griefcraft.scripting.JavaModule;
@@ -37,14 +37,14 @@ public class LWCModule extends JavaModule {
         Player executingPlayer = event.getPlayer();
         // due diligence
         if (executingPlayer == null) {
-            Utils.warn("Apparently, getPlayer() can be null from LWCProtectionRegisterEvent event");
+            CCLog.warn("Apparently, getPlayer() can be null from LWCProtectionRegisterEvent event");
             return;
         }
         UUID executor = executingPlayer.getUniqueId();
 
         // Cancel if the container is in someone else's chunks
         if (!executor.equals(owner)) {
-            Utils.debug("Player attempted to register LWC in someone else's chunk");
+            CCLog.debug("Player attempted to register LWC in someone else's chunk");
             V2JsonMessages.sendLWCBlockedMessage(executingPlayer, claimChunk, owner);
             event.setCancelled(true);
         }

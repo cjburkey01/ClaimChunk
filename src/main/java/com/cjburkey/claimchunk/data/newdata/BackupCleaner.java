@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.data.newdata;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -48,14 +48,14 @@ public final class BackupCleaner {
                 // method was
                 // invoked.
                 if (modified > 0L && (currentTime - modified) >= 60000 * maxAgeInMinutes) {
-                    Utils.debug("Deleting old backup file: %s", file.getName());
+                    CCLog.debug("Deleting old backup file: %s", file.getName());
 
                     // Try to delete the file
                     if (file.delete()) {
-                        Utils.debug("Deleted old backup successfully");
+                        CCLog.debug("Deleted old backup successfully");
                     } else {
-                        Utils.err("Failed to delete backup file: %s", file.getName());
-                        Utils.err("Telling Java to delete the file when the server exits.");
+                        CCLog.error("Failed to delete backup file: %s", file.getName());
+                        CCLog.error("Telling Java to delete the file when the server exits.");
 
                         // Try to delete this file again, but only once the server has been closed.
                         file.deleteOnExit();
@@ -67,7 +67,7 @@ public final class BackupCleaner {
             return true;
         } catch (Exception e) {
             // Print the error
-            Utils.err("Failed to delete old backups in folder: %s", folder.toString());
+            CCLog.error("Failed to delete old backups in folder: %s", folder.toString());
             e.printStackTrace();
         }
 

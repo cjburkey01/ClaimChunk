@@ -1,6 +1,6 @@
 package com.cjburkey.claimchunk.config.ccconfig;
 
-import com.cjburkey.claimchunk.Utils;
+import com.cjburkey.claimchunk.CCLog;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -35,7 +35,7 @@ public class CCConfigHandler<ConfigType> {
             writer.write(serializeConfig.apply(config));
             return true;
         } catch (IOException e) {
-            Utils.err("Error saving config to file \"%s\":", configFile.getAbsolutePath());
+            CCLog.error("Error saving config to file \"%s\":", configFile.getAbsolutePath());
             e.printStackTrace();
         }
 
@@ -46,7 +46,7 @@ public class CCConfigHandler<ConfigType> {
     public boolean load(BiConsumer<String, ConfigType> deserializeConfig) {
         // Check if the config can exist
         if (!configFile.exists()) {
-            Utils.err(
+            CCLog.error(
                     "Unable to load config from file \"%s\" because it didn't exist",
                     configFile.getAbsolutePath());
             return false;
@@ -59,7 +59,7 @@ public class CCConfigHandler<ConfigType> {
             deserializeConfig.accept(reader.lines().collect(Collectors.joining("\n")), config);
             return true;
         } catch (IOException e) {
-            Utils.err("Error loading config from file \"%s\":", configFile.getAbsolutePath());
+            CCLog.error("Error loading config from file \"%s\":", configFile.getAbsolutePath());
             e.printStackTrace();
         }
 

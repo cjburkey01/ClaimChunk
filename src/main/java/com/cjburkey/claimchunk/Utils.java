@@ -39,27 +39,6 @@ public final class Utils {
         debugEnableOverride = false;
     }
 
-    public static void log(String msg, Object... data) {
-        log.info(prepMsg(msg, data));
-    }
-
-    public static void debug(String msg, Object... data) {
-        if (debugEnableOverride
-                || claimChunk != null
-                        && claimChunk.getConfigHandler() != null
-                        && claimChunk.getConfigHandler().getDebugSpam()) {
-            log.info(prepMsg("[DEBUG] " + msg, data));
-        }
-    }
-
-    public static void err(String msg, Object... data) {
-        log.severe(prepMsg(msg, data));
-    }
-
-    public static void warn(String msg, Object... data) {
-        log.warning(prepMsg(msg, data));
-    }
-
     public static int clamp(int val, int min, int max) {
         return Math.max(Math.min(val, max), min);
     }
