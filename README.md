@@ -19,6 +19,9 @@ Spigot plugin for 1.20+ allowing the claiming of chunks.
 
 Usage and more information can be found [on the wiki](https://github.com/cjburkey01/ClaimChunk/wiki).
 
+### Warning
+Versions 0.2.0 and above now **require** your server to be running Paper. If your server uses Spigot and cannot migrate to Paper, please use version 0.1.0!
+
 * **26.1**-26.4+ | Version 0.2.0 and above are compiled for Java version 25 and will not work on prior versions.
 * **1.20.5-1.21.9+** | The last version compatible with Java 21 servers is [0.1.0](https://github.com/cjburkey01/ClaimChunk/releases/tag/0.1.0).
   * **Note for 0.0.23+**! When updating the server from 1.20 to 1.21, ClaimChunk will throw errors that it can't find entities by whatever names due to the enum API change.
