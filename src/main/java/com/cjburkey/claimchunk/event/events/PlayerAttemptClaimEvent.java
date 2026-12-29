@@ -8,7 +8,9 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Event fired when a player tries to claim a chunk. If this event is canceled, the chunk will not end up being claimed. No message will be sent to the player if this event is canceled, so make sure to send them a message to explain why the claim was denied.
+ * Event fired when a player tries to claim a chunk. If this event is canceled, the chunk will not
+ * end up being claimed. No message will be sent to the player if this event is canceled, so make
+ * sure to send them a message to explain why the claim was denied.
  *
  * @since 0.2.0
  */

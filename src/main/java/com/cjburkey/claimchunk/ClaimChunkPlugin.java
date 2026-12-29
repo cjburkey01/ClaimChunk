@@ -11,9 +11,9 @@ import com.cjburkey.claimchunk.update.SemVer;
 import com.cjburkey.claimchunk.update.UpdateChecker;
 
 import lombok.Getter;
-import net.kyori.adventure.key.Key;
+
 import net.kyori.adventure.translation.GlobalTranslator;
-import net.kyori.adventure.translation.TranslationStore;
+
 import org.bstats.MetricsBase;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -29,11 +29,12 @@ import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.text.MessageFormat;
 import java.util.Locale;
 
 /**
- * The new plugin class for ClaimChunk. To get the global instance, use {@link JavaPlugin#getPlugin(Class)} like so: {@code var claimChunk = JavaPlugin.getPlugin(ClaimChunkPlugin.class)}
+ * The new plugin class for ClaimChunk. To get the global instance, use {@link
+ * JavaPlugin#getPlugin(Class)} like so: {@code var claimChunk =
+ * JavaPlugin.getPlugin(ClaimChunkPlugin.class)}
  *
  * @since 0.2.0
  */
@@ -174,17 +175,18 @@ public class ClaimChunkPlugin extends JavaPlugin {
     private boolean initializeMessages() {
         // TODO: COPY FROM JAR
 
-//        translationStore = TranslationStore.messageFormat(Key.key("claimchunk", "translation"));
-//        boolean success = true;
-//
-//        success = registerTranslation(Locale.US, "en_US");
-//        // success &= registerTranslation(store, Locale.<OTHER>, "<OTHER>");
-//
-//        if (!success) {
-//            return false;
-//        }
-//
-//        GlobalTranslator.translator().addSource(translationStore);
+        //        translationStore = TranslationStore.messageFormat(Key.key("claimchunk",
+        // "translation"));
+        //        boolean success = true;
+        //
+        //        success = registerTranslation(Locale.US, "en_US");
+        //        // success &= registerTranslation(store, Locale.<OTHER>, "<OTHER>");
+        //
+        //        if (!success) {
+        //            return false;
+        //        }
+        //
+        //        GlobalTranslator.translator().addSource(translationStore);
 
         translator = new ClaimChunkTranslator();
 

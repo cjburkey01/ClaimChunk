@@ -2,6 +2,7 @@ package com.cjburkey.claimchunk;
 
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.minimessage.translation.MiniMessageTranslator;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -31,20 +32,19 @@ public class ClaimChunkTranslator extends MiniMessageTranslator {
     }
 
     public void loadTranslation(@NotNull Locale locale, @NotNull Path translationFilePath) {
-            Properties props = new Properties();
-            try (Reader reader = new InputStreamReader(Files.newInputStream(translationFilePath), StandardCharsets.UTF_8)) {
-                props.load(reader);
-                this.translations.put(locale, props);
-            } catch (IOException e) {
-                CCLog.errorThrown("Failed to read translation file", e);
-            }
-
+        Properties props = new Properties();
+        try (Reader reader =
+                new InputStreamReader(
+                        Files.newInputStream(translationFilePath), StandardCharsets.UTF_8)) {
+            props.load(reader);
+            this.translations.put(locale, props);
+        } catch (IOException e) {
+            CCLog.errorThrown("Failed to read translation file", e);
+        }
     }
 
     @Override
     protected @Nullable String getMiniMessageString(@NotNull String key, @NotNull Locale locale) {
-        CCLog.debug("CALLED getMiniMessageString");
-
         Properties props = this.translations.get(locale);
         if (props != null && props.containsKey(key)) {
             return props.getProperty(key);
@@ -52,7 +52,8 @@ public class ClaimChunkTranslator extends MiniMessageTranslator {
 
         // Match based on language if there isn't a translation for the specific locale.
         for (Map.Entry<Locale, Properties> entry : this.translations.entrySet()) {
-            if (entry.getKey().getLanguage().equals(locale.getLanguage()) && entry.getValue().containsKey(key)) {
+            if (entry.getKey().getLanguage().equals(locale.getLanguage())
+                    && entry.getValue().containsKey(key)) {
                 return entry.getValue().getProperty(key);
             }
         }

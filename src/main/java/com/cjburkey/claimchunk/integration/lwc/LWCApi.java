@@ -26,7 +26,12 @@ public final class LWCApi {
         int endZ = startZ + 15;
         CCLog.debug(
                 "Checking for LWC protections between {},{},{} and {},{},{}",
-                startX, startY, startZ, endX, endY, endZ);
+                startX,
+                startY,
+                startZ,
+                endX,
+                endY,
+                endZ);
 
         // Get all protections within this chunk
         // Theoretically, this should also include protected entities like item frames, but I don't

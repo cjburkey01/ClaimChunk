@@ -356,7 +356,8 @@ public final class ClaimChunk extends JavaPlugin implements IClaimChunkPlugin {
 
                     CCLog.info(
                             "Unclaimed all chunks of player \"{}\" ({})",
-                            player.lastIgn, player.player);
+                            player.lastIgn,
+                            player.player);
                 }
             }
         }

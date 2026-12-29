@@ -101,7 +101,9 @@ public class BlockAccess implements ICCConfigSerializable {
                     CCLog.error(
                             "Failed to parse property \"{}\" from config file for key: \"{}\" from"
                                     + " string \"{}\"",
-                            prop, key, value);
+                            prop,
+                            key,
+                            value);
                     return;
                 }
 

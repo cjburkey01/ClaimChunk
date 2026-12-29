@@ -35,7 +35,8 @@ public class MigrationHandler {
         int currentRevision = getDatabaseRevision(connection);
         CCLog.debug(
                 "Current database revision: {} | Total number: {}",
-                currentRevision, migrations.length);
+                currentRevision,
+                migrations.length);
         for (int i = currentRevision; i < migrations.length; i++) {
             CCLog.info("Performing database migration #{}", i);
             if (!migrations[i].perform(connection)) {

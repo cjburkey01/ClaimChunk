@@ -164,7 +164,8 @@ public class ClaimChunkWorldProfileHandler {
         if (cfg.save(writer::serialize)) {
             CCLog.debug(
                     "{} world config file \"{}\"",
-                    (existed ? "Updated" : "Created"), cfg.file().getPath());
+                    (existed ? "Updated" : "Created"),
+                    cfg.file().getPath());
         } else {
             CCLog.error("Failed to save world config file at \"{}\"", cfg.file().getPath());
         }

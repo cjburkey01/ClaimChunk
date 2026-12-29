@@ -33,7 +33,8 @@ public record DBInterface(@NotNull DBConnection db) {
         if (!startPos.world().equals(endPosInc.world())) {
             CCLog.error(
                     "ChunkPos worlds passed to retrieveClaimedChunksInRange do not match! {} to {}",
-                    startPos.world(), endPosInc.world());
+                    startPos.world(),
+                    endPosInc.world());
             return outputMap;
         }
 

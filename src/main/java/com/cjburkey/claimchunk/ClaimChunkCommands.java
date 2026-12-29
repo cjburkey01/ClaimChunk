@@ -11,10 +11,11 @@ import com.mojang.brigadier.tree.LiteralCommandNode;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
+
 import net.kyori.adventure.text.Component;
+
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -24,8 +25,10 @@ import org.jetbrains.annotations.NotNull;
  */
 class ClaimChunkCommands {
 
-    private static final DynamicCommandExceptionType ERROR_IN_GAME_ONLY = new DynamicCommandExceptionType(cmd ->
-        new LiteralMessage(String.format("/%s can only be executed by in-game players.", cmd)));
+    private static final DynamicCommandExceptionType ERROR_IN_GAME_ONLY =
+            new DynamicCommandExceptionType(cmd ->
+                    new LiteralMessage(
+                            String.format("/%s can only be executed by in-game players.", cmd)));
 
     static @NotNull LiteralCommandNode<CommandSourceStack> newClaimChunkRootCommand() {
         return Commands.literal("newchunk")
@@ -34,7 +37,8 @@ class ClaimChunkCommands {
                 .build();
     }
 
-    private static int cmdClaim(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+    private static int cmdClaim(CommandContext<CommandSourceStack> context)
+            throws CommandSyntaxException {
         // Make sure it's a player
         var executor = context.getSource().getExecutor();
         if (!(executor instanceof Player player)) {
@@ -45,7 +49,6 @@ class ClaimChunkCommands {
         var chunk = player.getChunk();
         var attemptClaimEvent = new PlayerAttemptClaimEvent(player, player.getChunk());
         Bukkit.getPluginManager().callEvent(attemptClaimEvent);
-
         var chunkPos = new ChunkPos(chunk);
         if (attemptClaimEvent.isCancelled()) {
             CCLog.debug("Player {} denied from claiming chunk {}", player.getName(), chunkPos);

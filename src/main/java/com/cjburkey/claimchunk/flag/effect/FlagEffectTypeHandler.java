@@ -2,6 +2,7 @@ package com.cjburkey.claimchunk.flag.effect;
 
 import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunkPlugin;
+
 import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -10,9 +11,9 @@ import java.util.HashMap;
 
 /**
  * This class keeps track of all possible effect types that we can use for flags. To register your
- * own, use the {@link #addFlagEffectType(ClaimChunkPlugin, FlagEffectType...)} method with 1 or more effect types to
- * register. Each effect type handles a certain type of event and determines whether to cancel basic
- * on registered flags and their enabled/disabled status.
+ * own, use the {@link #addFlagEffectType(ClaimChunkPlugin, FlagEffectType...)} method with 1 or
+ * more effect types to register. Each effect type handles a certain type of event and determines
+ * whether to cancel basic on registered flags and their enabled/disabled status.
  *
  * @since 0.2.0
  */
@@ -25,7 +26,9 @@ public class FlagEffectTypeHandler {
      *
      * @param flagEffectTypes One or more flag effect types.
      */
-    public final void addFlagEffectType(@NotNull ClaimChunkPlugin plugin, @NotNull FlagEffectType @NotNull... flagEffectTypes) {
+    public final void addFlagEffectType(
+            @NotNull ClaimChunkPlugin plugin,
+            @NotNull FlagEffectType @NotNull ... flagEffectTypes) {
         for (FlagEffectType flagEffectType : flagEffectTypes) {
             var existingEffectType =
                     this.flagEffectTypes.putIfAbsent(flagEffectType.effectTypeName, flagEffectType);

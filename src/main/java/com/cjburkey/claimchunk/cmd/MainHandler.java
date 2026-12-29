@@ -254,7 +254,10 @@ public final class MainHandler {
         } catch (Exception e) {
             CCLog.error(
                     "Failed to unclaim chunk for player {} at {},{} in {}",
-                    p.getDisplayName(), x, z, world);
+                    p.getDisplayName(),
+                    x,
+                    z,
+                    world);
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
         }

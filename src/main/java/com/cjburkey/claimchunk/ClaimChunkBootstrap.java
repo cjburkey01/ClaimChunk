@@ -20,7 +20,8 @@ public class ClaimChunkBootstrap implements PluginBootstrap {
                 .registerEventHandler(
                         LifecycleEvents.COMMANDS,
                         event -> {
-                            event.registrar().register(ClaimChunkCommands.newClaimChunkRootCommand());
+                            event.registrar()
+                                    .register(ClaimChunkCommands.newClaimChunkRootCommand());
                             CCLog.info("Registered command");
                         });
     }

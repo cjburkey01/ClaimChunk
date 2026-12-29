@@ -207,7 +207,9 @@ public class ClaimChunkWorldProfile {
             CCLog.error(
                     "Entity \"{}\" doesn't have a specific protection profile for world \"{}\" for"
                             + " {} chunks and a default could not be found!",
-                    entityType, worldName, isClaimed ? "claimed" : "unclaimed");
+                    entityType,
+                    worldName,
+                    isClaimed ? "claimed" : "unclaimed");
             access = new EntityAccess(true, true, true);
         }
 
@@ -266,7 +268,9 @@ public class ClaimChunkWorldProfile {
             CCLog.error(
                     "Block \"{}\" doesn't have a specific protection profile for world \"{}\" for"
                             + " {} chunks and a default could not be found!",
-                    blockType, worldName, isClaimed ? "claimed" : "unclaimed");
+                    blockType,
+                    worldName,
+                    isClaimed ? "claimed" : "unclaimed");
             access = new BlockAccess(true, true, true, true);
         }
 
@@ -420,7 +424,9 @@ public class ClaimChunkWorldProfile {
                     // This wasn't a particular entity/block or class
                     CCLog.error(
                             "Invalid {} type or class: \"{}\" in world config from \"{}\"",
-                            debugVal, strType, key);
+                            debugVal,
+                            strType,
+                            key);
                     return;
                 }
 

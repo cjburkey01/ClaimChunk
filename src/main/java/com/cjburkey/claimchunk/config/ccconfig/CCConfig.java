@@ -145,7 +145,8 @@ public class CCConfig {
                 } catch (Exception e) {
                     CCLog.error(
                             "Regex parsing error while parsing list \"{}\" for key \"{}\":",
-                            rawCfgStr, key);
+                            rawCfgStr,
+                            key);
                     e.printStackTrace();
                 }
             }
