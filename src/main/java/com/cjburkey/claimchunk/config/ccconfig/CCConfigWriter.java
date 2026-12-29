@@ -82,7 +82,7 @@ public final class CCConfigWriter {
                 // Get the key of the property
                 final NSKey propKey = new NSKey(prop.getKey());
                 if (propKey.key == null) {
-                    CCLog.error("Invalid key: \"%s\"", prop.getKey());
+                    CCLog.error("Invalid key: \"{}\"", prop.getKey());
                     continue;
                 }
 

@@ -35,7 +35,7 @@ public class CCConfigHandler<ConfigType> {
             writer.write(serializeConfig.apply(config));
             return true;
         } catch (IOException e) {
-            CCLog.error("Error saving config to file \"%s\":", configFile.getAbsolutePath());
+            CCLog.error("Error saving config to file \"{}\":", configFile.getAbsolutePath());
             e.printStackTrace();
         }
 
@@ -47,7 +47,7 @@ public class CCConfigHandler<ConfigType> {
         // Check if the config can exist
         if (!configFile.exists()) {
             CCLog.error(
-                    "Unable to load config from file \"%s\" because it didn't exist",
+                    "Unable to load config from file \"{}\" because it didn't exist",
                     configFile.getAbsolutePath());
             return false;
         }
@@ -59,7 +59,7 @@ public class CCConfigHandler<ConfigType> {
             deserializeConfig.accept(reader.lines().collect(Collectors.joining("\n")), config);
             return true;
         } catch (IOException e) {
-            CCLog.error("Error loading config from file \"%s\":", configFile.getAbsolutePath());
+            CCLog.error("Error loading config from file \"{}\":", configFile.getAbsolutePath());
             e.printStackTrace();
         }
 

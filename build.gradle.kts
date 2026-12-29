@@ -17,7 +17,7 @@ object Consts {
     const val THIS_VERSION = "0.2.0-ALPHA1"
     const val PLUGIN_NAME = "ClaimChunk"
     const val ARCHIVES_BASE_NAME = "claimchunk"
-    const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunk"
+    const val MAIN_CLASS = "com.cjburkey.claimchunk.ClaimChunkPlugin"
     const val BOOTSTRAP_CLASS = "com.cjburkey.claimchunk.ClaimChunkBootstrap"
 
     // Directories
@@ -64,10 +64,11 @@ tasks {
         // well)
         options.isIncremental = false
 
+        // TODO: ENABLE THIS WHEN I WONT GET OVERWHELMED.
         // Enable all compiler warnings for cleaner (hopefully) code
-        options.isWarnings = true
-        options.isDeprecation = true
-        options.compilerArgs.addAll(arrayOf("-Xlint:all", "-Xmaxwarns", "200"))
+//        options.isWarnings = true
+//        options.isDeprecation = true
+//        options.compilerArgs.addAll(arrayOf("-Xlint:all", "-Xmaxwarns", "200"))
         options.encoding = "UTF-8"
     }
 

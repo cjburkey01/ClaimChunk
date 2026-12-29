@@ -1,4 +1,4 @@
-package com.cjburkey.claimchunk.event;
+package com.cjburkey.claimchunk.event.events;
 
 import org.bukkit.Chunk;
 import org.bukkit.entity.Player;

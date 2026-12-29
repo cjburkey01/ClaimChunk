@@ -20,16 +20,15 @@ public class FlagHandler {
             @NotNull FlagEffectTypeHandler flagEffectTypeHandler, @NotNull Configuration config) {
         var flagsSection = config.getConfigurationSection("flags");
         if (flagsSection == null) {
-            CCLog.warn("Flag file has no `flags:` section");
             return;
         }
 
         // Load each flag's section
         for (String flagName : flagsSection.getKeys(false)) {
-            CCLog.debug("Loading flag \"%s\"", flagName);
+            CCLog.debug("Loading flag \"{}\"", flagName);
             if (flags.containsKey(flagName)) {
                 CCLog.info(
-                        "Unsetting default flag \"%s\" as it appears in the custom-flags.yml",
+                        "Unsetting default flag \"{}\" as it appears in the custom-flags.yml",
                         flagName);
                 flagEffectTypeHandler.removeFlagDataFromEffects(flagName);
                 flags.remove(flagName);
@@ -40,7 +39,7 @@ public class FlagHandler {
             var flagSection = flagsSection.getConfigurationSection(flagName);
             if (flagSection == null) {
                 CCLog.error(
-                        "Error: flags.%s doesn't exist as a section? Ensure the syntax matches what"
+                        "Error: flags.{} doesn't exist as a section? Ensure the syntax matches what"
                                 + " is shown in /plugins/ClaimChunk/flags/default-flags.yml",
                         flagName);
                 continue;
@@ -51,20 +50,20 @@ public class FlagHandler {
             // Load each effect for this flag
             var effectMaps = flagSection.getMapList("effects");
             if (effectMaps.isEmpty()) {
-                CCLog.error("Error: flags.%s.effects is empty or missing!", flagName);
+                CCLog.error("Error: flags.{}.effects is empty or missing!", flagName);
                 continue;
             }
             for (var effectMap : effectMaps) {
                 // Check which type this effect is
                 var effectTypeStr = ConfigMapHelper.getStr(effectMap, "type");
                 if (effectTypeStr == null) {
-                    CCLog.error("Missing effect type for flag \"%s\"", flagName);
+                    CCLog.error("Missing effect type for flag \"{}\"", flagName);
                     continue;
                 }
                 var effectType = flagEffectTypeHandler.getFlagEffectType(effectTypeStr);
                 if (effectType == null) {
                     CCLog.error(
-                            "Unknown effect type \"%s\" for flag \"%s\"", effectTypeStr, flagName);
+                            "Unknown effect type \"{}\" for flag \"{}\"", effectTypeStr, flagName);
                     continue;
                 }
 

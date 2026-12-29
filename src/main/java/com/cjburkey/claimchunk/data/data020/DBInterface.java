@@ -32,7 +32,7 @@ public record DBInterface(@NotNull DBConnection db) {
         var outputMap = new HashMap<ChunkPos, UUID>();
         if (!startPos.world().equals(endPosInc.world())) {
             CCLog.error(
-                    "ChunkPos worlds passed to retrieveClaimedChunksInRange do not match! %s to %s",
+                    "ChunkPos worlds passed to retrieveClaimedChunksInRange do not match! {} to {}",
                     startPos.world(), endPosInc.world());
             return outputMap;
         }
@@ -289,7 +289,7 @@ public record DBInterface(@NotNull DBConnection db) {
         try {
             return UUID.fromString(uuidStr);
         } catch (Exception e) {
-            CCLog.error("Failed to parse UUID \"%s\"", uuidStr);
+            CCLog.error("Failed to parse UUID \"{}\"", uuidStr);
         }
         return null;
     }

@@ -1,7 +1,8 @@
 package com.cjburkey.claimchunk.flag.effect;
 
 import com.cjburkey.claimchunk.CCLog;
-
+import com.cjburkey.claimchunk.ClaimChunkPlugin;
+import org.bukkit.Bukkit;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -9,7 +10,7 @@ import java.util.HashMap;
 
 /**
  * This class keeps track of all possible effect types that we can use for flags. To register your
- * own, use the {@link #addFlagEffectType(FlagEffectType...)} method with 1 or more effect types to
+ * own, use the {@link #addFlagEffectType(ClaimChunkPlugin, FlagEffectType...)} method with 1 or more effect types to
  * register. Each effect type handles a certain type of event and determines whether to cancel basic
  * on registered flags and their enabled/disabled status.
  *
@@ -24,16 +25,17 @@ public class FlagEffectTypeHandler {
      *
      * @param flagEffectTypes One or more flag effect types.
      */
-    public final void addFlagEffectType(FlagEffectType... flagEffectTypes) {
+    public final void addFlagEffectType(@NotNull ClaimChunkPlugin plugin, @NotNull FlagEffectType @NotNull... flagEffectTypes) {
         for (FlagEffectType flagEffectType : flagEffectTypes) {
             var existingEffectType =
                     this.flagEffectTypes.putIfAbsent(flagEffectType.effectTypeName, flagEffectType);
             if (existingEffectType == null) {
-                CCLog.debug("Registered flag effect \"%s\"", flagEffectType.effectTypeName);
+                Bukkit.getPluginManager().registerEvents(flagEffectType, plugin);
+                CCLog.debug("Registered flag effect \"{}\"", flagEffectType.effectTypeName);
             } else {
                 CCLog.warn(
-                        "Flag effect type \"%s\" is already registered by class \"%s\", class"
-                                + " trying to register: \"%s\"",
+                        "Flag effect type \"{}\" is already registered by class \"{}\", class"
+                                + " trying to register: \"{}\"",
                         flagEffectType.effectTypeName,
                         existingEffectType.getClass().getCanonicalName(),
                         flagEffectType.getClass().getCanonicalName());

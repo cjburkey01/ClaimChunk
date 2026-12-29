@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.integration.worldguard;
 
-import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.CCLog;
+import com.cjburkey.claimchunk.ClaimChunk;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldguard.WorldGuard;
@@ -34,7 +34,7 @@ class WorldGuardApi {
             registry.register(FLAG_CHUNK_CLAIM);
             return true;
         } catch (FlagConflictException ignored) {
-            CCLog.info("Flag \"%s\" is already registered with WorldGuard", CHUNK_CLAIM_FLAG_NAME);
+            CCLog.info("Flag \"{}\" is already registered with WorldGuard", CHUNK_CLAIM_FLAG_NAME);
             // If the flag is already registered, that's ok, we can carry on
             if (registry.get(CHUNK_CLAIM_FLAG_NAME) instanceof StateFlag newFlag) {
                 FLAG_CHUNK_CLAIM = newFlag;
@@ -47,7 +47,7 @@ class WorldGuardApi {
                             + " registry");
             return false;
         } catch (Exception e) {
-            CCLog.error_thrown("Failed to initialize WorldGuard support", e);
+            CCLog.errorThrown("Failed to initialize WorldGuard support", e);
         }
         return false;
     }

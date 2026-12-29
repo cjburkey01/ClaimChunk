@@ -3,6 +3,7 @@ package com.cjburkey.claimchunk.smartcommand;
 import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
 import claimchunk.dependency.de.goldmensch.commanddispatcher.command.SmartCommand;
 import claimchunk.dependency.de.goldmensch.commanddispatcher.exceptions.CommandNotValidException;
+
 import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
@@ -107,7 +108,8 @@ public class ClaimChunkBaseCommand extends SmartCommand {
             } catch (CommandNotValidException e) {
                 // Hopefully won't occur, but compile-time safety isn't one of
                 // Java's strong-suits
-                CCLog.error("Failed to initialize subcommand: /chunk %s", String.join(" ", cmd.args));
+                CCLog.error(
+                        "Failed to initialize subcommand: /chunk {}", String.join(" ", cmd.args));
                 //noinspection CallToPrintStackTrace
                 e.printStackTrace();
             }

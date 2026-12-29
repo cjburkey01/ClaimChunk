@@ -34,10 +34,10 @@ public class MigrationHandler {
         // Loop over all migrations that need to happen
         int currentRevision = getDatabaseRevision(connection);
         CCLog.debug(
-                "Current database revision: %s | Total number: %s",
+                "Current database revision: {} | Total number: {}",
                 currentRevision, migrations.length);
         for (int i = currentRevision; i < migrations.length; i++) {
-            CCLog.info("Performing database migration #%s", i);
+            CCLog.info("Performing database migration #{}", i);
             if (!migrations[i].perform(connection)) {
                 CCLog.error("Halting migration manager because an error occurred!");
                 throw new SQLException("Failed to perform migration at index" + i);

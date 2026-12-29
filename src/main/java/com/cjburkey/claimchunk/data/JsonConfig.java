@@ -39,11 +39,12 @@ public class JsonConfig<T> implements Iterable<T> {
             return;
         }
         if (!file.getParentFile().exists() && !file.getParentFile().mkdirs()) {
-            CCLog.error("Failed to create parent directory for file: %s", file.getAbsolutePath());
+            CCLog.error("Failed to create parent directory for file: {}", file.getAbsolutePath());
             return;
         }
         if (file.exists() && !file.delete()) {
-            CCLog.error("Failed to clear old offline JSON data in file: %s", file.getAbsolutePath());
+            CCLog.error(
+                    "Failed to clear old offline JSON data in file: {}", file.getAbsolutePath());
             return;
         }
         try (FileWriter writer = new FileWriter(file)) {

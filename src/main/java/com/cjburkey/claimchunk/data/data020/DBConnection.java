@@ -42,9 +42,7 @@ public class DBConnection {
                 dbConnection.close();
             }
         } catch (Exception e) {
-            CCLog.error("Failed to close SQLite database connection! %s", e.getMessage());
-            //noinspection CallToPrintStackTrace
-            e.printStackTrace();
+            CCLog.errorThrown("Failed to close SQLite database connection!", e);
         }
     }
 

@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.rank;
 
-import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.CCLog;
+import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.data.JsonConfig;
 
 import org.bukkit.entity.Player;
@@ -35,7 +35,7 @@ public class RankHandler {
         } catch (Exception e) {
             CCLog.error("There was an error reading rank data!");
             CCLog.error("This means ranks WILL NOT WORK!");
-            CCLog.error("Error: \"%s\"", e.getMessage());
+            CCLog.error("Error: \"{}\"", e.getMessage());
         }
         for (Rank rank : ranks) {
             if (rank.claims < 1) rank.claims = 1;

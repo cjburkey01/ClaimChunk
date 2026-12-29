@@ -2,8 +2,8 @@ package com.cjburkey.claimchunk.smartcommand.sub.ply;
 
 import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
 
-import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.CCLog;
+import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.smartcommand.CCSubCommand;
 import com.cjburkey.claimchunk.smartcommand.ClaimChunkBaseCommand;
 
@@ -63,7 +63,7 @@ public class HelpCmd extends CCSubCommand {
         } else {
             // Get the command
             var cmd = baseCommand.getSubCmd(args);
-            CCLog.info("Args: %s", String.join(", ", args));
+            CCLog.info("Args: {}", String.join(", ", args));
             if (cmd.isEmpty()) {
                 // Display the command wasn't found
                 messageChat(

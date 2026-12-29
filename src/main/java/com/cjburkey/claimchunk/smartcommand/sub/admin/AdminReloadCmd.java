@@ -1,6 +1,7 @@
 package com.cjburkey.claimchunk.smartcommand.sub.admin;
 
 import claimchunk.dependency.de.goldmensch.commanddispatcher.Executor;
+
 import com.cjburkey.claimchunk.CCLog;
 import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.smartcommand.CCSubCommand;

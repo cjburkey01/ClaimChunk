@@ -95,7 +95,7 @@ public class EconPrereq implements IClaimPrereq {
             if (!data.claimChunk.getEconomy().buy(data.playerId, cost)) {
                 // Error check
                 CCLog.error(
-                        "Failed to buy chunk (%s, %s) in world %s for player %s",
+                        "Failed to buy chunk ({}, {}) in world {} for player {}",
                         data.chunk.getX(),
                         data.chunk.getZ(),
                         data.chunk.getWorld().getName(),

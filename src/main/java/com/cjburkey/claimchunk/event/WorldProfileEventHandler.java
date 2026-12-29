@@ -865,7 +865,7 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
                     // Try to remove the block from the explosion list
                     if (!blockList.remove(block)) {
                         CCLog.error(
-                                "Failed to remove block of type \"%s\" at %s,%s,%s in world %s",
+                                "Failed to remove block of type \"{}\" at {},{},{} in world {}",
                                 block.getType(),
                                 block.getLocation().getBlockX(),
                                 block.getLocation().getBlockY(),
@@ -905,8 +905,8 @@ public record WorldProfileEventHandler(ClaimChunk claimChunk) implements Listene
             SpreadProfile spreadProfile = spreadProfileGen.apply(profile);
             if (spreadProfile == null) {
                 CCLog.error(
-                        "Failed to get spread profile for block spread event from %s,%s,%s to"
-                                + " %s,%s,%s in %s.",
+                        "Failed to get spread profile for block spread event from {},{},{} to"
+                                + " {},{},{} in {}.",
                         sourceBlock.getLocation().getBlockX(),
                         sourceBlock.getLocation().getBlockY(),
                         sourceBlock.getLocation().getBlockZ(),

@@ -3,8 +3,6 @@ package com.cjburkey.claimchunk;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.core.config.Configurator;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
@@ -18,26 +16,36 @@ import java.util.Objects;
 public class CCLog {
 
     private static ComponentLogger logger;
+    private static boolean debugSpam = false;
+    private static final String debugPrefix = "[Debug] ";
 
     static void init(@NotNull ComponentLogger logger) {
         CCLog.logger = logger;
     }
 
     public static void setDebugEnabled(boolean enabled) {
-        var level = enabled ? Level.DEBUG : Level.INFO;
-        Configurator.setLevel(Objects.requireNonNull(logger).getName(), level);
+        debugSpam = enabled;
     }
 
     public static void debug(@NotNull String msg) {
-        Objects.requireNonNull(logger).debug(Component.text(msg));
+        if (debugSpam) {
+            Objects.requireNonNull(logger)
+                    .info(Component.text(debugPrefix).append(Component.text(msg)));
+        }
     }
 
     public static void debug(@NotNull String msg, @NotNull Object... args) {
-        Objects.requireNonNull(logger).debug(Component.text(msg), args);
+        if (debugSpam) {
+            Objects.requireNonNull(logger)
+                    .info(Component.text(debugPrefix).append(Component.text(msg)), args);
+        }
     }
 
-    public static void debug_thrown(@NotNull String msg, @NotNull Throwable thrown) {
-        Objects.requireNonNull(logger).debug(Component.text(msg), thrown);
+    public static void debugThrown(@NotNull String msg, @NotNull Throwable thrown) {
+        if (debugSpam) {
+            Objects.requireNonNull(logger)
+                    .info(Component.text(debugPrefix).append(Component.text(msg)), thrown);
+        }
     }
 
     public static void info(@NotNull String msg) {
@@ -48,7 +56,7 @@ public class CCLog {
         Objects.requireNonNull(logger).info(Component.text(msg), args);
     }
 
-    public static void info_thrown(@NotNull String msg, @NotNull Throwable thrown) {
+    public static void infoThrown(@NotNull String msg, @NotNull Throwable thrown) {
         Objects.requireNonNull(logger).info(Component.text(msg), thrown);
     }
 
@@ -60,7 +68,7 @@ public class CCLog {
         Objects.requireNonNull(logger).warn(Component.text(msg), args);
     }
 
-    public static void warn_thrown(@NotNull String msg, @NotNull Throwable thrown) {
+    public static void warnThrown(@NotNull String msg, @NotNull Throwable thrown) {
         Objects.requireNonNull(logger).warn(Component.text(msg), thrown);
     }
 
@@ -72,7 +80,7 @@ public class CCLog {
         Objects.requireNonNull(logger).error(Component.text(msg), args);
     }
 
-    public static void error_thrown(@NotNull String msg, @NotNull Throwable thrown) {
+    public static void errorThrown(@NotNull String msg, @NotNull Throwable thrown) {
         Objects.requireNonNull(logger).error(Component.text(msg), thrown);
     }
 }

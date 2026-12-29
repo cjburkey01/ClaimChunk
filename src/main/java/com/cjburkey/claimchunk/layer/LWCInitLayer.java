@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.layer;
 
-import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.CCLog;
+import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.api.IClaimChunkPlugin;
 import com.cjburkey.claimchunk.api.layer.IClaimChunkLayer;
 import com.cjburkey.claimchunk.integration.lwc.LWCHandler;

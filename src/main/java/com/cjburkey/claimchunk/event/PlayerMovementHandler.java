@@ -4,6 +4,7 @@ import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.Utils;
 import com.cjburkey.claimchunk.chunk.AutoClaimHandler;
 import com.cjburkey.claimchunk.chunk.ChunkHandler;
+import com.cjburkey.claimchunk.event.events.PlayerEnterChunkEvent;
 import com.cjburkey.claimchunk.player.PlayerHandler;
 
 import org.bukkit.Bukkit;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.HashSet;
 import java.util.UUID;
@@ -29,8 +31,8 @@ public class PlayerMovementHandler implements Listener {
     // TODO: MOVE THE MESSAGES LOGIC INTO THE MESSAGES CLASS
 
     @EventHandler
-    public void onPlayerMove(PlayerMoveEvent e) {
-        if (e != null && !e.isCancelled() && e.getTo() != null) {
+    public void onPlayerMove(@NotNull PlayerMoveEvent e) {
+        if (!e.isCancelled()) {
             // Get the previous and current chunks
             Chunk prev = e.getFrom().getChunk();
             Chunk to = e.getTo().getChunk();

@@ -42,7 +42,7 @@ public class BasicEffectData {
         } else if (whenStr.equalsIgnoreCase("disabled")) {
             whenEnabled = false;
         } else {
-            CCLog.error("Invalid option for \"when\" (\"%s\") while parsing flag effects", whenStr);
+            CCLog.error("Invalid option for \"when\" (\"{}\") while parsing flag effects", whenStr);
             return null;
         }
 

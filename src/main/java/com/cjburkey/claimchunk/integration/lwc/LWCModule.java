@@ -1,7 +1,7 @@
 package com.cjburkey.claimchunk.integration.lwc;
 
-import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.CCLog;
+import com.cjburkey.claimchunk.ClaimChunk;
 import com.cjburkey.claimchunk.i18n.V2JsonMessages;
 import com.griefcraft.lwc.LWC;
 import com.griefcraft.scripting.JavaModule;

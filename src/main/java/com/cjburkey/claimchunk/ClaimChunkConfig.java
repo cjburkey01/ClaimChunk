@@ -122,7 +122,7 @@ public class ClaimChunkConfig {
             infoColor = ChatColor.valueOf(getString("colors", "infoColor"));
         } catch (Exception e) {
             CCLog.error(
-                    "Invalid config `colors.infoColor`: \"%s\" is not a value of ChatColor",
+                    "Invalid config `colors.infoColor`: \"{}\" is not a value of ChatColor",
                     getString("colors", "infoColor"));
             infoColor = ChatColor.YELLOW;
         }

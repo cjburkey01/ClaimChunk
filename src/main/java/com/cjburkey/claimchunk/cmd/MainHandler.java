@@ -46,7 +46,7 @@ public final class MainHandler {
         try {
             particle = Particle.valueOf(particleStr);
         } catch (Exception e) {
-            CCLog.error("Invalid particle effect: %s", particleStr);
+            CCLog.error("Invalid particle effect: {}", particleStr);
             CCLog.error(
                     "You can see /plugins/ClaimChunk/ValidParticleEffects.txt for a complete"
                             + " list.");
@@ -144,7 +144,7 @@ public final class MainHandler {
                             // Error check, though it *shouldn't* occur
                             if (pos == null) {
                                 CCLog.error(
-                                        "Failed to claim chunk (%s, %s) in world %s for player %s."
+                                        "Failed to claim chunk ({}, {}) in world {} for player {}."
                                                 + " The data handler returned a null position?",
                                         loc.getX(),
                                         loc.getZ(),
@@ -204,7 +204,7 @@ public final class MainHandler {
             ChunkHandler ch = claimChunk.getChunkHandler();
             World w = Bukkit.getWorld(world);
             if (w == null) {
-                CCLog.error("Failed to locate world %s", world);
+                CCLog.error("Failed to locate world {}", world);
                 return false;
             }
             if (!ch.isClaimed(w, x, z)) {
@@ -253,7 +253,7 @@ public final class MainHandler {
             return true;
         } catch (Exception e) {
             CCLog.error(
-                    "Failed to unclaim chunk for player %s at %s,%s in %s",
+                    "Failed to unclaim chunk for player {} at {},{} in {}",
                     p.getDisplayName(), x, z, world);
             //noinspection CallToPrintStackTrace
             e.printStackTrace();
@@ -514,7 +514,7 @@ public final class MainHandler {
         if (newChunk == null) {
             Utils.toPlayer(giver, claimChunk.getMessages().giveError);
             CCLog.error(
-                    "Failed to give %s the chunk (%s, %s) in world %s from player %s",
+                    "Failed to give {} the chunk ({}, {}) in world {} from player {}",
                     newOwner,
                     chunk.getX(),
                     chunk.getZ(),

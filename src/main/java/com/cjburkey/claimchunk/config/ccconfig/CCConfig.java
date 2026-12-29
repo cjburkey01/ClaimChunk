@@ -144,7 +144,7 @@ public class CCConfig {
                     listContents = matcher.group(1);
                 } catch (Exception e) {
                     CCLog.error(
-                            "Regex parsing error while parsing list \"%s\" for key \"%s\":",
+                            "Regex parsing error while parsing list \"{}\" for key \"{}\":",
                             rawCfgStr, key);
                     e.printStackTrace();
                 }
@@ -152,7 +152,7 @@ public class CCConfig {
 
             // Make sure the list was valid
             if (listContents == null) {
-                CCLog.error("Failed to parse list \"%s\" for key \"%s\"", rawCfgStr, key);
+                CCLog.error("Failed to parse list \"{}\" for key \"{}\"", rawCfgStr, key);
                 return Collections.emptyList();
             }
 

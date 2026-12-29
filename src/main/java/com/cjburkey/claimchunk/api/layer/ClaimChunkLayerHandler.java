@@ -91,7 +91,7 @@ public class ClaimChunkLayerHandler {
         void onEnable(@NotNull IClaimChunkPlugin claimChunk) {
             enabled = layer.onEnable(claimChunk);
             String name = layer.getClass().getSimpleName();
-            CCLog.debug(enabled ? "Enabled layer %s" : "Layer %s not enabled", name);
+            CCLog.debug(enabled ? "Enabled layer {}" : "Layer {} not enabled", name);
         }
     }
 

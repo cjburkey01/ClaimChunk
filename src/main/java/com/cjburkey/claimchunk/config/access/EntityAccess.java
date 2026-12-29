@@ -75,7 +75,7 @@ public class EntityAccess implements ICCConfigSerializable {
             // Update to the new format!
             toCCConfig(config, key);
 
-            CCLog.info("Updated config from \"%s\" to \"%s\"", value, config.getStr(key));
+            CCLog.info("Updated config from \"{}\" to \"{}\"", value, config.getStr(key));
         } else {
             // Parse the new way by looping through each property in this value
             for (String prop : value.split("\\s+")) {
@@ -90,8 +90,8 @@ public class EntityAccess implements ICCConfigSerializable {
                 // Make sure there is a name and a value
                 if (split.length != 2) {
                     CCLog.error(
-                            "Failed to parse property \"%s\" from config file for key: \"%s\" from"
-                                    + " string \"%s\"",
+                            "Failed to parse property \"{}\" from config file for key: \"{}\" from"
+                                    + " string \"{}\"",
                             prop, key, value);
                     return;
                 }

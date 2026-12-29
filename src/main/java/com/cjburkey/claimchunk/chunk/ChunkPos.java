@@ -1,6 +1,7 @@
 package com.cjburkey.claimchunk.chunk;
 
 import org.bukkit.Chunk;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Objects;
 
@@ -52,7 +53,7 @@ public record ChunkPos(String world, int x, int z) {
     }
 
     @Override
-    public String toString() {
+    public @NonNull String toString() {
         return String.format("%s, %s in %s", x, z, world);
     }
 

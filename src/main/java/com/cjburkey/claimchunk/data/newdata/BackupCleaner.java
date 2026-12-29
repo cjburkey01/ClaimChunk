@@ -48,13 +48,13 @@ public final class BackupCleaner {
                 // method was
                 // invoked.
                 if (modified > 0L && (currentTime - modified) >= 60000 * maxAgeInMinutes) {
-                    CCLog.debug("Deleting old backup file: %s", file.getName());
+                    CCLog.debug("Deleting old backup file: {}", file.getName());
 
                     // Try to delete the file
                     if (file.delete()) {
                         CCLog.debug("Deleted old backup successfully");
                     } else {
-                        CCLog.error("Failed to delete backup file: %s", file.getName());
+                        CCLog.error("Failed to delete backup file: {}", file.getName());
                         CCLog.error("Telling Java to delete the file when the server exits.");
 
                         // Try to delete this file again, but only once the server has been closed.
@@ -67,7 +67,7 @@ public final class BackupCleaner {
             return true;
         } catch (Exception e) {
             // Print the error
-            CCLog.error("Failed to delete old backups in folder: %s", folder.toString());
+            CCLog.error("Failed to delete old backups in folder: {}", folder.toString());
             e.printStackTrace();
         }
 
