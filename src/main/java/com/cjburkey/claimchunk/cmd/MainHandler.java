@@ -15,6 +15,7 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -288,6 +289,8 @@ public final class MainHandler {
             otherId = other.getUniqueId();
         }
 
+        // The same map is passed in for every accessor
+        arguments = new HashMap<>(arguments);
         Boolean allChunks = arguments.remove("allChunks");
         if (allChunks != null && allChunks) {
             // Give access to all of the executing player's chunks
@@ -338,9 +341,10 @@ public final class MainHandler {
             // not specified in the command
             existingPermissions = Utils.getDefaultPermissionsMap();
         }
-        existingPermissions.forEach(permissions::putIfAbsent);
+        Map<String, Boolean> merged = new HashMap<>(existingPermissions);
+        merged.putAll(permissions);
 
-        playerHandler.changePermissions(chunk, other, permissions);
+        playerHandler.changePermissions(chunk, other, merged);
         return true;
     }
 
